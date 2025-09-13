@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "UObject/NoExportTypes.h"
-#include "Card.h"
+#include "BlackJack/Runtime/Cards/Card.h"
 #include "Hand.generated.h"
 
 UCLASS()
