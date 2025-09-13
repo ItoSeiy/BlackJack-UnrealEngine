@@ -1,0 +1,45 @@
+#include "BlackJack/Runtime/Behaviour/BlackJackPlayerController.h"
+
+#include "BlackjackGameMode.h"
+#include "BlackJack/BlackJack.h"
+#include "Kismet/GameplayStatics.h"
+
+void ABlackJackPlayerController::SetupInputComponent()
+{
+	Super::SetupInputComponent();
+
+	// InputComponentに"Hit"という名前のアクションをバインドする
+	// IE_Released: キーが離された瞬間にイベントが発火する
+	// this: 現在のインスタンスを指すポインタ
+	// &ABlackJackPlayerController::Hit: イベントが発火したときに呼び出される関数,
+	//	&は関数ポインタを取得するための演算子, どのクラスの関数かを指定するためにポインタを使う
+	InputComponent->BindAction(BlackJackConstants::Input_Action_Hit, IE_Released, this,
+	                           &ABlackJackPlayerController::Hit);
+
+	InputComponent->BindAction(BlackJackConstants::Input_Action_Stand, IE_Released, this,
+	                           &ABlackJackPlayerController::Stand);
+}
+
+void ABlackJackPlayerController::Hit()
+{
+	auto* GameMode = Cast<ABlackJackGameMode>(UGameplayStatics::GetGameMode(this));
+
+	if (!GameMode)
+	{
+		return;
+	}
+
+	GameMode->PlayerHit();
+}
+
+void ABlackJackPlayerController::Stand()
+{
+	auto* GameMode = Cast<ABlackJackGameMode>(UGameplayStatics::GetGameMode(this));
+
+	if (!GameMode)
+	{
+		return;
+	}
+
+	GameMode->PlayerStand();
+}
