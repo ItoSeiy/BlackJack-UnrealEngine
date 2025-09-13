@@ -1,12 +1,14 @@
 #include "BlackJack/Runtime/Core/Card.h"
 
-void UCard::SetValue(const EBlackjackSuit Suit, const int32 Rank)
+// NOTE: In
+// メンバ変数と引数の名前がかぶり、エラーが出るためInを付ける (UEの習慣)
+void UCard::SetValue(const EBlackJackSuit InSuit, const int32 InRank)
 {
 	// NOTE: ->
 	// C++のポインタ演算子。C#でいうドット(.)に相当。
 	// ポインタを通して、そのポインタが指すオブジェクトのメンバにアクセスする際に使用。
-	this->Suit = Suit;
-	this->Rank = Rank;
+	this->Suit = InSuit;
+	this->Rank = InRank;
 }
 
 // NOTE: ::

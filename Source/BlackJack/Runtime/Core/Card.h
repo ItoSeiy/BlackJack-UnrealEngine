@@ -10,7 +10,7 @@
 // Unreal Engineのリフレクションシステムに列挙型を登録するマクロ。
 // ブループリントから利用可能にするために必要。
 UENUM(BlueprintType)
-enum class EBlackjackSuit : uint8
+enum class EBlackJackSuit : uint8
 {
 	Spades,
 	Hearts,
@@ -36,7 +36,7 @@ class BLACKJACK_API UCard : public UObject
 	GENERATED_BODY()
 
 public:
-	void SetValue(EBlackjackSuit Suit, int32 Rank);
+	void SetValue(EBlackJackSuit InSuit, int32 InRank);
 
 	// NOTE: UFUNCTION(BlueprintPure)
 	// Unreal Engineのマクロ。ブループリントから関数を呼び出せるようにする。
@@ -51,5 +51,5 @@ public:
 	int32 Rank;
 
 	UPROPERTY(BlueprintReadOnly)
-	EBlackjackSuit Suit;
+	EBlackJackSuit Suit;
 };

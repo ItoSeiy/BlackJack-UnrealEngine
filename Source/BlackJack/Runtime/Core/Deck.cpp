@@ -19,7 +19,7 @@ void UDeck::InitializeDeck()
 			// メモリリークを防ぐ。
 			UCard* NewCard = NewObject<UCard>();
 
-			NewCard->SetValue(static_cast<EBlackjackSuit>(Suit), Rank);
+			NewCard->SetValue(static_cast<EBlackJackSuit>(Suit), Rank);
 			Cards.Add(NewCard);
 		}
 	}
