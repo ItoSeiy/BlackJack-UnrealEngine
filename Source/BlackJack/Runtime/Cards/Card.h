@@ -19,6 +19,11 @@ class BLACKJACK_API UCard : public UObject
 	GENERATED_BODY()
 
 public:
+	void SetValue(EBlackjackSuit Suit, int32 Rank);
+
+	UFUNCTION(BlueprintPure)
+	int32 GetValue() const;
+
 	UPROPERTY(BlueprintReadOnly)
 	int32 Rank;
 
