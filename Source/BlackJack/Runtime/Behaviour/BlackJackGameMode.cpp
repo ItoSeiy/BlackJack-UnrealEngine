@@ -65,16 +65,14 @@ void ABlackJackGameMode::StartDealerTurn()
 
 void ABlackJackGameMode::DetermineWinner()
 {
-	UE_LOG(LogTemp, Log, TEXT("Start DetermineWinner"));
-
 	if (!PlayerHand || !DealerHand)
 	{
 		UE_LOG(LogTemp, Error, TEXT("PlayerHandかDealerHandが初期化されていません"));
 		return;
 	}
 
-	int32 PlayerTotal = PlayerHand->GetTotalValue();
-	int32 DealerTotal = DealerHand->GetTotalValue();
+	const auto PlayerTotal = PlayerHand->GetTotalValue();
+	const auto DealerTotal = DealerHand->GetTotalValue();
 
 	if (PlayerHand->IsBust())
 	{
@@ -97,12 +95,15 @@ void ABlackJackGameMode::DetermineWinner()
 		UE_LOG(LogTemp, Log, TEXT("Push, %d vs %d"), PlayerTotal, DealerTotal);
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("End DetermineWinner"));
+	UE_LOG(LogTemp, Warning, TEXT("== Game Over == "));
 }
 
 void ABlackJackGameMode::StartGame()
 {
-	// デッキと手札の初期化
+	// NOTE: メモリ管理について
+	// C++では明示的なメモリ管理が必要だが、Deck, PlayerHand, DealerHandはUObjectを継承しているため、
+	// UEのガベージコレクションによってメモリ管理が行われるので、明示的なdeleteは不要。
+
 	// NOTE: this
 	// UEのガベージコレクションは誰かに参照されている限り、メモリから削除されない。
 	// NewObjectのにthisを渡すことで、Deckの所有者をABlackJackGameModeと定義することで、
@@ -139,7 +140,7 @@ void ABlackJackGameMode::DealInitialCards()
 		return;
 	}
 
-	UE_LOG(LogTemp, Log, TEXT("Dealing Cards"));
+	UE_LOG(LogTemp, Warning, TEXT("== Game Start Dealing Cards =="));
 
 	PlayerHand->AddCard(Deck->DrawCard());
 	DealerHand->AddCard(Deck->DrawCard());

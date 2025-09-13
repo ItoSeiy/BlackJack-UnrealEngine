@@ -13,7 +13,6 @@ class BLACKJACK_API ABlackJackPlayerController : public APlayerController
 	GENERATED_BODY()
 
 public:
-	// NOTE: Execはコンソールコマンドとして実行できるようにするためのマクロ
 	UFUNCTION(Exec)
 	void Hit();
 

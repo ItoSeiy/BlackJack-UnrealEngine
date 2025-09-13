@@ -15,6 +15,10 @@ class BLACKJACK_API ABlackJackGameMode : public AGameModeBase
 	GENERATED_BODY()
 
 public:
+	// NOTE: Execはコンソールコマンドとして実行できるようにするためのマクロ
+	UFUNCTION(Exec)
+	void StartGame();
+
 	UFUNCTION(BlueprintCallable)
 	void PlayerHit();
 
@@ -38,6 +42,5 @@ private:
 	UPROPERTY()
 	UHand* DealerHand;
 
-	void StartGame();
 	void DealInitialCards();
 };
