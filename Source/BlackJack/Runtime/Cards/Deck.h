@@ -1,7 +1,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "UObject/NoExportTypes.h"
 #include "BlackJack/Runtime/Cards/Card.h"
 #include "Deck.generated.h"
 
@@ -12,6 +11,9 @@ class BLACKJACK_API UDeck : public UObject
 	GENERATED_BODY()
 
 public:
+	// NOTE: UFUNCTION(BlueprintCallable)
+	// Unreal Engineのマクロ。ブループリントから関数を呼び出せるようにする。
+	// "Callable"は、実行ピンが必要な、状態を変更する可能性がある関数であることを示す。
 	UFUNCTION(BlueprintCallable)
 	void InitializeDeck();
 
@@ -19,6 +21,9 @@ public:
 	UCard* DrawCard();
 
 private:
+	// NOTE: UPROPERTY()
+	// Unreal Engineのリフレクションシステムにプロパティを登録するマクロ。
+	// これがないと、ガベージコレクションがこの変数を追跡できない。
 	UPROPERTY()
 	TArray<UCard*> Cards;
 };
