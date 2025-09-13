@@ -20,7 +20,7 @@ public:
 	UFUNCTION(BlueprintCallable)
 	bool IsBust() const;
 
-protected:
+private:
 	UPROPERTY()
 	TArray<UCard*> Cards;
 };
