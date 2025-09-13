@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "BlackJack/Runtime/Cards/Card.h"
+#include "BlackJack/Runtime/Core/Card.h"
 #include "Hand.generated.h"
 
 UCLASS()

@@ -1,4 +1,4 @@
-#include "BlackJack/Runtime/Cards/Card.h"
+#include "BlackJack/Runtime/Core/Card.h"
 
 void UCard::SetValue(const EBlackjackSuit Suit, const int32 Rank)
 {

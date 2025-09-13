@@ -1,4 +1,4 @@
-#include "BlackJack/Runtime/Cards/Hand.h"
+#include "BlackJack/Runtime/Core/Hand.h"
 
 void UHand::AddCard(UCard* NewCard)
 {
