@@ -26,6 +26,7 @@ void ABlackJackPlayerController::Hit()
 
 	if (!GameMode)
 	{
+		UE_LOG(LogTemp, Error, TEXT("GameModeが取得できません"));
 		return;
 	}
 
@@ -38,6 +39,7 @@ void ABlackJackPlayerController::Stand()
 
 	if (!GameMode)
 	{
+		UE_LOG(LogTemp, Error, TEXT("GameModeが取得できません"));
 		return;
 	}
 

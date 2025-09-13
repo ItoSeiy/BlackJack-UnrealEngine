@@ -6,6 +6,7 @@ void ABlackJackGameMode::PlayerHit()
 {
 	if (!PlayerHand && !Deck)
 	{
+		UE_LOG(LogTemp, Fatal, TEXT("PlayerHandかDeckが初期化されていません"));
 		return;
 	}
 
@@ -14,15 +15,15 @@ void ABlackJackGameMode::PlayerHit()
 
 	if (PlayerHand->IsBust())
 	{
-		UE_LOG(LogTemp, Log, TEXT("Player Busted."));
-		// TODO: ゲーム終了処理
+		UE_LOG(LogTemp, Log, TEXT("Player Busted, Total: %d"), PlayerHand->GetTotalValue());
+		DetermineWinner();
 	}
 }
 
 void ABlackJackGameMode::PlayerStand()
 {
 	UE_LOG(LogTemp, Log, TEXT("Player Stand, Total: %d"), PlayerHand->GetTotalValue());
-	// TODO: ディーラーのターン
+	StartDealerTurn();
 }
 
 void ABlackJackGameMode::BeginPlay()
@@ -31,6 +32,72 @@ void ABlackJackGameMode::BeginPlay()
 	Super::BeginPlay();
 
 	StartGame();
+}
+
+void ABlackJackGameMode::StartDealerTurn()
+{
+	if (!DealerHand || !Deck)
+	{
+		UE_LOG(LogTemp, Error, TEXT("DealerHandかDeckが初期化されていません"));
+		return;
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("DealerTurn"));
+
+	// ブラックジャックのルールでは、ディーラーは17以上になるまでカードを引き続ける
+	while (DealerHand->GetTotalValue() < 17)
+	{
+		DealerHand->AddCard(Deck->DrawCard());
+		UE_LOG(LogTemp, Log, TEXT("Dealer Hit, Total: %d"), DealerHand->GetTotalValue());
+	}
+
+	if (DealerHand->IsBust())
+	{
+		UE_LOG(LogTemp, Log, TEXT("Dealer Busted, Total: %d"), DealerHand->GetTotalValue());
+	}
+	else
+	{
+		UE_LOG(LogTemp, Log, TEXT("Dealer Stand, Total: %d"), DealerHand->GetTotalValue());
+	}
+
+	DetermineWinner();
+}
+
+void ABlackJackGameMode::DetermineWinner()
+{
+	UE_LOG(LogTemp, Log, TEXT("Start DetermineWinner"));
+
+	if (!PlayerHand || !DealerHand)
+	{
+		UE_LOG(LogTemp, Error, TEXT("PlayerHandかDealerHandが初期化されていません"));
+		return;
+	}
+
+	int32 PlayerTotal = PlayerHand->GetTotalValue();
+	int32 DealerTotal = DealerHand->GetTotalValue();
+
+	if (PlayerHand->IsBust())
+	{
+		UE_LOG(LogTemp, Log, TEXT("Dealer Wins, Player Busted"));
+	}
+	else if (DealerHand->IsBust())
+	{
+		UE_LOG(LogTemp, Log, TEXT("Player Wins, Dealer Busted"));
+	}
+	else if (PlayerTotal > DealerTotal)
+	{
+		UE_LOG(LogTemp, Log, TEXT("Player Wins, %d vs %d"), PlayerTotal, DealerTotal);
+	}
+	else if (PlayerTotal < DealerTotal)
+	{
+		UE_LOG(LogTemp, Log, TEXT("Dealer Wins, %d vs %d"), PlayerTotal, DealerTotal);
+	}
+	else
+	{
+		UE_LOG(LogTemp, Log, TEXT("Push, %d vs %d"), PlayerTotal, DealerTotal);
+	}
+
+	UE_LOG(LogTemp, Log, TEXT("End DetermineWinner"));
 }
 
 void ABlackJackGameMode::StartGame()
@@ -72,11 +139,13 @@ void ABlackJackGameMode::DealInitialCards()
 		return;
 	}
 
+	UE_LOG(LogTemp, Log, TEXT("Dealing Cards"));
+
 	PlayerHand->AddCard(Deck->DrawCard());
 	DealerHand->AddCard(Deck->DrawCard());
 	PlayerHand->AddCard(Deck->DrawCard());
 	DealerHand->AddCard(Deck->DrawCard());
 
-	UE_LOG(LogTemp, Warning, TEXT("Player Total: %d"), PlayerHand->GetTotalValue());
-	UE_LOG(LogTemp, Warning, TEXT("Dealer Total: %d"), DealerHand->GetTotalValue());
+	UE_LOG(LogTemp, Log, TEXT("Player Total: %d"), PlayerHand->GetTotalValue());
+	UE_LOG(LogTemp, Log, TEXT("Dealer Total: %d"), DealerHand->GetTotalValue());
 }

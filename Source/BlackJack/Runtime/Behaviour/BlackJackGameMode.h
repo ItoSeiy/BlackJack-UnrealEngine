@@ -25,6 +25,10 @@ private:
 	// NOTE: UnityのStart()に相当
 	virtual void BeginPlay() override;
 
+	void StartDealerTurn();
+
+	void DetermineWinner();
+
 	UPROPERTY()
 	UDeck* Deck;
 
