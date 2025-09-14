@@ -42,5 +42,13 @@ private:
 	UPROPERTY()
 	UHand* DealerHand;
 
+	// NOTE: TSubclassOf<AActor>
+	// アクターのブループリントなら何でも格納できる型
+	// EditDefaultsOnly: Blueprintのクラスデフォルトのみ設定可能
+	//	(クラスデフォルト: クラスのような概念, インスタンス化される前の状態)
+	// Category: Detailsパネルに表示される名前
+	UPROPERTY(EditDefaultsOnly, Category = "BlackJack Settings")
+	TSubclassOf<AActor> CardBlueprint;
+
 	void DealInitialCards();
 };
