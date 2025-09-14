@@ -13,7 +13,9 @@ void ABlackJackGameMode::PlayerHit()
 		return;
 	}
 
-	DealCardToHand(PlayerHand);
+	const FDealAnimationInfo AnimInfo = DealCard(PlayerHand, true);
+	OnCardDealtAnimation.Broadcast(AnimInfo);
+
 	UE_LOG(LogTemp, Log, TEXT("Player Hit, Total: %d"), PlayerHand->GetTotalValue());
 
 	if (PlayerHand->IsBust())
@@ -47,11 +49,20 @@ void ABlackJackGameMode::StartDealerTurn()
 
 	UE_LOG(LogTemp, Log, TEXT("DealerTurn"));
 
+	TArray<FDealAnimationInfo> AnimationInfos;
+
 	// ブラックジャックのルールでは、ディーラーは17以上になるまでカードを引き続ける
 	while (DealerHand->GetTotalValue() < 17)
 	{
-		DealerHand->AddCard(Deck->DrawCard());
+		const FDealAnimationInfo AnimInfo = DealCard(DealerHand, true);
+		AnimationInfos.Add(AnimInfo);
+
 		UE_LOG(LogTemp, Log, TEXT("Dealer Hit, Total: %d"), DealerHand->GetTotalValue());
+	}
+
+	if (AnimationInfos.Num() > 0)
+	{
+		OnDealSequenceStart.Broadcast(AnimationInfos);
 	}
 
 	if (DealerHand->IsBust())
@@ -74,8 +85,8 @@ void ABlackJackGameMode::DetermineWinner()
 		return;
 	}
 
-	const auto PlayerTotal = PlayerHand->GetTotalValue();
-	const auto DealerTotal = DealerHand->GetTotalValue();
+	const int32 PlayerTotal = PlayerHand->GetTotalValue();
+	const int32 DealerTotal = DealerHand->GetTotalValue();
 
 	if (PlayerHand->IsBust())
 	{
@@ -158,15 +169,15 @@ void ABlackJackGameMode::SpawnCardActors()
 	// // NOTE: RAII(Resource Acquisition Is Initialization)によって管理されているので、自動的にメモリが解放される
 	// // 対象: TArray, FString, FVectorやstd::vectorなど
 	// // 変数が宣言されたときにメモリを確保し、その変数がスコープを抜けたときに自動的にメモリを解放
-	const auto& DeckCards = Deck->GetCards();
+	const TArray<UCard*>& DeckCards = Deck->GetCards();
 
 	for (int32 i = 0; i < DeckCards.Num(); ++i)
 	{
-		const auto Offset = FVector(0.f, 0.f, CardZOffset * i);
-		const auto SpawnLocation = DeckLocation->GetActorLocation() + Offset;
+		const FVector Offset = FVector(0.f, 0.f, CardZOffset * i);
+		const UE::Math::TVector<double> SpawnLocation = DeckLocation->GetActorLocation() + Offset;
 
-		if (auto* NewCardActor = GetWorld()->SpawnActor<AActor>(CardBlueprint, SpawnLocation,
-		                                                        DeckLocation->GetActorRotation()))
+		if (AActor* NewCardActor = GetWorld()->SpawnActor<AActor>(CardBlueprint, SpawnLocation,
+		                                                          DeckLocation->GetActorRotation()))
 		{
 			if (NewCardActor->GetClass()->ImplementsInterface(UBPCard::StaticClass()))
 			{
@@ -205,53 +216,43 @@ void ABlackJackGameMode::DealInitialCards()
 
 	UE_LOG(LogTemp, Warning, TEXT("== Game Start Dealing Cards =="));
 
-	DealCardToHand(PlayerHand);
-	DealCardToHand(DealerHand);
-	DealCardToHand(PlayerHand);
-	DealCardToHand(DealerHand);
+	DealCardToHand();
 
 	UE_LOG(LogTemp, Log, TEXT("Player Total: %d"), PlayerHand->GetTotalValue());
 	UE_LOG(LogTemp, Log, TEXT("Dealer Total: %d"), DealerHand->GetTotalValue());
 }
 
-void ABlackJackGameMode::DealCardToHand(UHand* TargetHand)
+FDealAnimationInfo ABlackJackGameMode::DealCard(UHand* Hand, const bool bFaceUp)
 {
-	auto* CardData = Deck->DrawCard();
-	if (!CardData)
-	{
-		return;
-	}
+	// データ処理
+	UCard* NewCard = Deck->DrawCard();
+	Hand->AddCard(NewCard);
 
-	TargetHand->AddCard(CardData);
+	// アニメーション処理
+	const AActor* HandLocation = (Hand == PlayerHand) ? PlayerHandStartLocation : DealerHandStartLocation;
+	const int32 CardIndex = Hand->GetCards().Num() - 1;
 
-	if (auto* CardToDeal = CardActorPool.Pop())
-	{
-		CardToDeal->SetActorEnableCollision(true);
-		if (auto* PrimComp = CardToDeal->FindComponentByClass<UPrimitiveComponent>())
-		{
-			PrimComp->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-		}
+	return CreateCardAnimationInfo(HandLocation, CardIndex, bFaceUp);
+}
 
-		auto TargetLocation = FVector::ZeroVector;
-		const auto CardIndex = TargetHand->GetCards().Num() - 1;
+FDealAnimationInfo ABlackJackGameMode::CreateCardAnimationInfo(const AActor* HandLocation,
+                                                               const int32 CardIndex,
+                                                               const bool bFaceUp)
+{
+	AActor* CardActor = CardActorPool.Pop();
+	const FVector TargetLocation = HandLocation->GetActorLocation() + (HandCardOffset * CardIndex);
 
-		auto Offset = HandCardOffset * CardIndex;
-		Offset = FVector(Offset.X, Offset.Y, CardZOffset * CardIndex);
-		UE_LOG(LogTemp, Log, TEXT("Card Index: %d"), CardIndex);
+	return {CardActor, TargetLocation, bFaceUp};
+}
 
-		if (TargetHand == PlayerHand)
-		{
-			TargetLocation = PlayerHandStartLocation->GetActorLocation() + Offset;
-		}
-		else if (TargetHand == DealerHand)
-		{
-			TargetLocation = DealerHandStartLocation->GetActorLocation() + Offset;
-		}
+void ABlackJackGameMode::DealCardToHand()
+{
+	TArray<FDealAnimationInfo> AnimationInfos;
 
-		// インターフェース経由でアニメーションを呼び出す
-		if (CardToDeal->GetClass()->ImplementsInterface(UBPCard::StaticClass()))
-		{
-			IBPCard::Execute_AnimateMove(CardToDeal, TargetLocation);
-		}
-	}
+	AnimationInfos.Add(DealCard(PlayerHand, true));
+	AnimationInfos.Add(DealCard(DealerHand, true));
+	AnimationInfos.Add(DealCard(PlayerHand, true));
+	AnimationInfos.Add(DealCard(DealerHand, false));
+
+	OnDealSequenceStart.Broadcast(AnimationInfos);
 }

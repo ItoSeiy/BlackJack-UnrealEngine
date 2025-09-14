@@ -6,6 +6,27 @@
 #include "BlackJack/Runtime/Core/Deck.h"
 #include "BlackJackGameMode.generated.h"
 
+USTRUCT(BlueprintType)
+struct FDealAnimationInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly)
+	AActor* CardActor = nullptr;
+
+	UPROPERTY(BlueprintReadOnly)
+	FVector TargetLocation = FVector::ZeroVector;
+
+	UPROPERTY(BlueprintReadOnly)
+	bool bFaceUp = false;
+};
+
+// NOTE: DECLARE_DYNAMIC_MULTICAST_DELEGATE
+// Blueprintで1つのパラメータを持つイベントを定義するためのマクロ
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnDealSequenceStart, const TArray<FDealAnimationInfo>&, AnimationInfos);
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCardDealtAnimation, const FDealAnimationInfo&, AnimationInfo);
+
 /// <summary>
 /// ゲームのルールと状態を定義するクラス
 /// </summary> 
@@ -24,6 +45,12 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	void PlayerStand();
+
+	UPROPERTY(BlueprintAssignable, Category = "BlackJack Events")
+	FOnDealSequenceStart OnDealSequenceStart;
+
+	UPROPERTY(BlueprintAssignable, Category = "BlackJack Events")
+	FOnCardDealtAnimation OnCardDealtAnimation;
 
 private:
 	// NOTE: UnityのStart()に相当
@@ -49,7 +76,14 @@ private:
 
 	void DealInitialCards();
 
-	void DealCardToHand(UHand* TargetHand);
+	void DealCardToHand();
+
+	// カードを引いてアニメーション情報を作成する共通メソッド
+	FDealAnimationInfo DealCard(UHand* Hand, bool bFaceUp = true);
+
+	// アニメーション情報を生成する共通メソッド
+	FDealAnimationInfo CreateCardAnimationInfo(const AActor* HandLocation, int32 CardIndex,
+	                                           bool bFaceUp);
 
 	// NOTE: TSubclassOf<AActor>
 	// アクターのブループリントなら何でも格納できる型
