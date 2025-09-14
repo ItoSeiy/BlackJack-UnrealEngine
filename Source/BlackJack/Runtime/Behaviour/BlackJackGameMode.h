@@ -49,6 +49,8 @@ private:
 
 	void DealInitialCards();
 
+	void DealCardToHand(UHand* TargetHand);
+
 	// NOTE: TSubclassOf<AActor>
 	// アクターのブループリントなら何でも格納できる型
 	// EditDefaultsOnly: Blueprintのクラスデフォルトのみ設定可能
@@ -67,7 +69,7 @@ private:
 	AActor* DealerHandStartLocation;
 
 	UPROPERTY(EditDefaultsOnly, Category = "BlackJack Settings")
-	float DeckCardZOffset;
+	float CardZOffset;
 
 	UPROPERTY(EditDefaultsOnly, Category = "BlackJack Settings")
 	FVector HandCardOffset;

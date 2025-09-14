@@ -13,7 +13,7 @@ void ABlackJackGameMode::PlayerHit()
 		return;
 	}
 
-	PlayerHand->AddCard(Deck->DrawCard());
+	DealCardToHand(PlayerHand);
 	UE_LOG(LogTemp, Log, TEXT("Player Hit, Total: %d"), PlayerHand->GetTotalValue());
 
 	if (PlayerHand->IsBust())
@@ -162,7 +162,7 @@ void ABlackJackGameMode::SpawnCardActors()
 
 	for (int32 i = 0; i < DeckCards.Num(); ++i)
 	{
-		const auto Offset = FVector(0.f, 0.f, DeckCardZOffset * i);
+		const auto Offset = FVector(0.f, 0.f, CardZOffset * i);
 		const auto SpawnLocation = DeckLocation->GetActorLocation() + Offset;
 
 		if (auto* NewCardActor = GetWorld()->SpawnActor<AActor>(CardBlueprint, SpawnLocation,
@@ -205,11 +205,53 @@ void ABlackJackGameMode::DealInitialCards()
 
 	UE_LOG(LogTemp, Warning, TEXT("== Game Start Dealing Cards =="));
 
-	PlayerHand->AddCard(Deck->DrawCard());
-	DealerHand->AddCard(Deck->DrawCard());
-	PlayerHand->AddCard(Deck->DrawCard());
-	DealerHand->AddCard(Deck->DrawCard());
+	DealCardToHand(PlayerHand);
+	DealCardToHand(DealerHand);
+	DealCardToHand(PlayerHand);
+	DealCardToHand(DealerHand);
 
 	UE_LOG(LogTemp, Log, TEXT("Player Total: %d"), PlayerHand->GetTotalValue());
 	UE_LOG(LogTemp, Log, TEXT("Dealer Total: %d"), DealerHand->GetTotalValue());
+}
+
+void ABlackJackGameMode::DealCardToHand(UHand* TargetHand)
+{
+	auto* CardData = Deck->DrawCard();
+	if (!CardData)
+	{
+		return;
+	}
+
+	TargetHand->AddCard(CardData);
+
+	if (auto* CardToDeal = CardActorPool.Pop())
+	{
+		CardToDeal->SetActorEnableCollision(true);
+		if (auto* PrimComp = CardToDeal->FindComponentByClass<UPrimitiveComponent>())
+		{
+			PrimComp->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+		}
+
+		auto TargetLocation = FVector::ZeroVector;
+		const auto CardIndex = TargetHand->GetCards().Num() - 1;
+
+		auto Offset = HandCardOffset * CardIndex;
+		Offset = FVector(Offset.X, Offset.Y, CardZOffset * CardIndex);
+		UE_LOG(LogTemp, Log, TEXT("Card Index: %d"), CardIndex);
+
+		if (TargetHand == PlayerHand)
+		{
+			TargetLocation = PlayerHandStartLocation->GetActorLocation() + Offset;
+		}
+		else if (TargetHand == DealerHand)
+		{
+			TargetLocation = DealerHandStartLocation->GetActorLocation() + Offset;
+		}
+
+		// インターフェース経由でアニメーションを呼び出す
+		if (CardToDeal->GetClass()->ImplementsInterface(UBPCard::StaticClass()))
+		{
+			IBPCard::Execute_AnimateMove(CardToDeal, TargetLocation);
+		}
+	}
 }

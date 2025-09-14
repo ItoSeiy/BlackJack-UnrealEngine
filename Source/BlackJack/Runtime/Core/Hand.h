@@ -19,6 +19,8 @@ public:
 	UFUNCTION(BlueprintCallable)
 	bool IsBust() const;
 
+	const TArray<UCard*>& GetCards() const { return Cards; }
+
 private:
 	UPROPERTY()
 	TArray<UCard*> Cards;
