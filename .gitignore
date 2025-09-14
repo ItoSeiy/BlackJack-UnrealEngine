@@ -76,3 +76,7 @@ DerivedDataCache/*
 
 # JetBrains IDEs
 .idea/
+
+# Model files
+Content/Model/**
+!Content/Model/.gitkeep
