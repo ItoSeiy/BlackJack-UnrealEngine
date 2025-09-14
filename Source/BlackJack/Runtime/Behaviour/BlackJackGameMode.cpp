@@ -1,6 +1,9 @@
+#include "BlackJack/BlackJack.h"
 #include "BlackJack/Runtime/Behaviour/BlackjackGameMode.h"
 #include "BlackJack/Runtime/Core/Hand.h"
 #include "BlackJack/Runtime/Core/Deck.h"
+#include "BlackJack/Runtime/Interface/BPCard.h"
+#include "Kismet/GameplayStatics.h"
 
 void ABlackJackGameMode::PlayerHit()
 {
@@ -109,15 +112,75 @@ void ABlackJackGameMode::StartGame()
 	// NewObjectのにthisを渡すことで、Deckの所有者をABlackJackGameModeと定義することで、
 	// ABlackJackGameModeが破棄されない限り、Deckも破棄されないようにする。
 	Deck = NewObject<UDeck>(this);
+	Deck->InitializeDeck();
+
 	PlayerHand = NewObject<UHand>(this);
 	DealerHand = NewObject<UHand>(this);
 
-	if (Deck)
+	CardActorPool.Empty();
+
+	TArray<AActor*> FoundActors;
+	UGameplayStatics::GetAllActorsWithTag(GetWorld(), FName(BlackJackConstants::Tag_DeckLocation), FoundActors);
+	if (FoundActors.Num() > 0)
 	{
-		Deck->InitializeDeck();
+		DeckLocation = FoundActors[0];
 	}
 
+	FoundActors.Empty();
+	UGameplayStatics::GetAllActorsWithTag(
+		GetWorld(), FName(BlackJackConstants::Tag_PlayerHandStartLocation), FoundActors);
+	if (FoundActors.Num() > 0)
+	{
+		PlayerHandStartLocation = FoundActors[0];
+	}
+
+	FoundActors.Empty();
+	UGameplayStatics::GetAllActorsWithTag(
+		GetWorld(), FName(BlackJackConstants::Tag_DealerHandStartLocation), FoundActors);
+	if (FoundActors.Num() > 0)
+	{
+		DealerHandStartLocation = FoundActors[0];
+	}
+
+	if (!CardBlueprint || !DeckLocation || !PlayerHandStartLocation || !DealerHandStartLocation)
+	{
+		UE_LOG(LogTemp, Error,
+		       TEXT("CardBlueprint, DeckLocation, PlayerHandStartLocation, DealerHandStartLocationのいずれかが設定されていません"));
+		return;
+	}
+
+	SpawnCardActors();
 	DealInitialCards();
+}
+
+void ABlackJackGameMode::SpawnCardActors()
+{
+	// // NOTE: RAII(Resource Acquisition Is Initialization)によって管理されているので、自動的にメモリが解放される
+	// // 対象: TArray, FString, FVectorやstd::vectorなど
+	// // 変数が宣言されたときにメモリを確保し、その変数がスコープを抜けたときに自動的にメモリを解放
+	const auto& DeckCards = Deck->GetCards();
+
+	for (int32 i = 0; i < DeckCards.Num(); ++i)
+	{
+		const auto Offset = FVector(0.f, 0.f, DeckCardZOffset * i);
+		const auto SpawnLocation = DeckLocation->GetActorLocation() + Offset;
+
+		if (auto* NewCardActor = GetWorld()->SpawnActor<AActor>(CardBlueprint, SpawnLocation,
+		                                                        DeckLocation->GetActorRotation()))
+		{
+			if (NewCardActor->GetClass()->ImplementsInterface(UBPCard::StaticClass()))
+			{
+				IBPCard::Execute_SetupCard(NewCardActor, DeckCards[i]->Suit, DeckCards[i]->Rank);
+			}
+			else
+			{
+				UE_LOG(LogTemp, Error, TEXT("BP_Playing_CardがIBPCardインターフェースを実装していません"));
+			}
+
+			NewCardActor->SetActorEnableCollision(false);
+			CardActorPool.Add(NewCardActor);
+		}
+	}
 }
 
 // NOTE: AddCard()はPlayerHandやDealerHandの状態を変えるため、constを付けない。

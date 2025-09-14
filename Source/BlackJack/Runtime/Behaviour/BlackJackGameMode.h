@@ -42,13 +42,33 @@ private:
 	UPROPERTY()
 	UHand* DealerHand;
 
+	UPROPERTY()
+	TArray<AActor*> CardActorPool;
+
+	void SpawnCardActors();
+
+	void DealInitialCards();
+
 	// NOTE: TSubclassOf<AActor>
 	// アクターのブループリントなら何でも格納できる型
 	// EditDefaultsOnly: Blueprintのクラスデフォルトのみ設定可能
 	//	(クラスデフォルト: クラスのような概念, インスタンス化される前の状態)
-	// Category: Detailsパネルに表示される名前
+	// Category: Detailsパネルに表示される名前 (大項目)
 	UPROPERTY(EditDefaultsOnly, Category = "BlackJack Settings")
 	TSubclassOf<AActor> CardBlueprint;
 
-	void DealInitialCards();
+	UPROPERTY()
+	AActor* DeckLocation;
+
+	UPROPERTY()
+	AActor* PlayerHandStartLocation;
+
+	UPROPERTY()
+	AActor* DealerHandStartLocation;
+
+	UPROPERTY(EditDefaultsOnly, Category = "BlackJack Settings")
+	float DeckCardZOffset;
+
+	UPROPERTY(EditDefaultsOnly, Category = "BlackJack Settings")
+	FVector HandCardOffset;
 };

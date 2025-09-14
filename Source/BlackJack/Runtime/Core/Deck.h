@@ -20,6 +20,8 @@ public:
 	UFUNCTION(BlueprintCallable)
 	UCard* DrawCard();
 
+	const TArray<UCard*>& GetCards() const { return Cards; }
+
 private:
 	// NOTE: UPROPERTY()
 	// Unreal Engineのリフレクションシステムにプロパティを登録するマクロ。
