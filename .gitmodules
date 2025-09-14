@@ -1,0 +1,3 @@
+[submodule "Content/ThirdParty"]
+	path = Content/ThirdParty
+	url = git@github.com:ItoSeiy/BlackJack-UnrealEngine-Assets.git
