@@ -31,9 +31,10 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnDealSequenceStart,
                                              const FName&, AnimationType,
                                              const TArray<FDealAnimationInfo>&, AnimationInfos);
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnCardDealtAnimation,
-                                             const FName&, AnimationType,
-                                             const FDealAnimationInfo&, AnimationInfo);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnPlayerHitAnimation,
+                                               const FName&, AnimationType,
+                                               bool, bIsButst,
+                                               const FDealAnimationInfo&, AnimationInfo);
 
 /// <summary>
 /// ゲームのルールと状態を定義するクラス
@@ -59,7 +60,7 @@ public:
 	FOnDealSequenceStart OnDealSequenceStart;
 
 	UPROPERTY(BlueprintAssignable, Category = "BlackJack Events")
-	FOnCardDealtAnimation OnCardDealtAnimation;
+	FOnPlayerHitAnimation OnPlayerHitAnimation;
 
 private:
 	void StartDealerTurn();

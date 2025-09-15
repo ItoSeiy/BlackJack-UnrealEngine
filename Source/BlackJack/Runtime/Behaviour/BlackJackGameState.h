@@ -37,5 +37,5 @@ public:
 	FOnGamePhaseChanged OnGamePhaseChanged;
 
 	UFUNCTION(BlueprintCallable, Category = "BlackJack")
-	void NotifyAnimationComplete(const FName& AnimationType);
+	void NotifyAnimationComplete(const FName& AnimationType, const bool bIsPlayerBust);
 };

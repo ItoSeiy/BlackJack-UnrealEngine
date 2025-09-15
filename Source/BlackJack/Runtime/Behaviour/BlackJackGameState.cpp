@@ -19,7 +19,7 @@ bool ABlackJackGameState::IsPlayerInputAllowed() const
 	return CurrentGamePhase == EBlackJackGamePhase::PlayerTurn;
 }
 
-void ABlackJackGameState::NotifyAnimationComplete(const FName& AnimationType)
+void ABlackJackGameState::NotifyAnimationComplete(const FName& AnimationType, const bool bIsPlayerBust)
 {
 	if (AnimationType == BlackJackConstants::Animation_InitialDeal)
 	{
@@ -31,9 +31,14 @@ void ABlackJackGameState::NotifyAnimationComplete(const FName& AnimationType)
 		SetGamePhase(EBlackJackGamePhase::WaitingForRestart);
 		UE_LOG(LogTemp, Log, TEXT("Daler Animation Complete"));
 	}
+	else if (AnimationType == BlackJackConstants::Animation_PlayerHit && bIsPlayerBust)
+	{
+		SetGamePhase(EBlackJackGamePhase::WaitingForRestart);
+		UE_LOG(LogTemp, Log, TEXT("Player Bust Animation Complete"));
+	}
 }
 
-FString ABlackJackGameState::ToString(EBlackJackGamePhase Phase)
+FString ABlackJackGameState::ToString(const EBlackJackGamePhase Phase)
 {
 	switch (Phase)
 	{

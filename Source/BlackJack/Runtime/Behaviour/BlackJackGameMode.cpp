@@ -15,11 +15,12 @@ void ABlackJackGameMode::PlayerHit()
 	}
 
 	const FDealAnimationInfo AnimInfo = DealCard(PlayerHand, true);
-	OnCardDealtAnimation.Broadcast(BlackJackConstants::Animation_PlayerHit, AnimInfo);
+	const bool bIsBust = PlayerHand->IsBust();
+	OnPlayerHitAnimation.Broadcast(BlackJackConstants::Animation_PlayerHit, bIsBust, AnimInfo);
 
 	UE_LOG(LogTemp, Log, TEXT("Player Hit, Total: %d"), PlayerHand->GetTotalValue());
 
-	if (PlayerHand->IsBust())
+	if (bIsBust)
 	{
 		UE_LOG(LogTemp, Log, TEXT("Player Busted, Total: %d"), PlayerHand->GetTotalValue());
 		DetermineWinner();
@@ -281,6 +282,7 @@ FDealAnimationInfo ABlackJackGameMode::CreateCardAnimationInfo(const AActor* Han
 	FVector TargetLocation = HandLocation->GetActorLocation() + (HandCardOffset * CardIndex);
 	TargetLocation.Z += CardZOffset * CardIndex;
 
+	UE_LOG(LogTemp, Log, TEXT("TargetLocation: %s, CardIndex: %d"), *TargetLocation.ToString(), CardIndex);
 	return {CardActor, TargetLocation, false, bFaceUp};
 }
 
