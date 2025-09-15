@@ -72,6 +72,12 @@ private:
 	UPROPERTY()
 	TArray<AActor*> CardActorPool;
 
+	UPROPERTY()
+	TArray<AActor*> PlayerHandActors;
+
+	UPROPERTY()
+	TArray<AActor*> DealerHandActors;
+
 	void SpawnCardActors();
 
 	void DealInitialCards();

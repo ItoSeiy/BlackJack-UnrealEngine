@@ -41,6 +41,16 @@ void ABlackJackGameMode::StartDealerTurn()
 
 	UE_LOG(LogTemp, Log, TEXT("DealerTurn"));
 
+	// ディーラーの2枚目のカード（裏向き）を表向きにする
+	if (DealerHandActors.Num() >= 2)
+	{
+		if (AActor* HiddenCard = DealerHandActors[1];
+			HiddenCard->GetClass()->ImplementsInterface(UBPCard::StaticClass()))
+		{
+			IBPCard::Execute_RotateCard(HiddenCard);
+		}
+	}
+
 	TArray<FDealAnimationInfo> AnimationInfos;
 
 	// ブラックジャックのルールでは、ディーラーは17以上になるまでカードを引き続ける
@@ -126,6 +136,8 @@ void ABlackJackGameMode::StartGame()
 	DealerHand = NewObject<UHand>(this);
 
 	CardActorPool.Empty();
+	PlayerHandActors.Empty();
+	DealerHandActors.Empty();
 
 	TArray<AActor*> FoundActors;
 	UGameplayStatics::GetAllActorsWithTag(GetWorld(), FName(BlackJackConstants::Tag_DeckLocation), FoundActors);
@@ -229,7 +241,17 @@ FDealAnimationInfo ABlackJackGameMode::DealCard(UHand* Hand, const bool bFaceUp)
 	const AActor* HandLocation = (Hand == PlayerHand) ? PlayerHandStartLocation : DealerHandStartLocation;
 	const int32 CardIndex = Hand->GetCards().Num() - 1;
 
-	return CreateCardAnimationInfo(HandLocation, CardIndex, bFaceUp);
+	const FDealAnimationInfo AnimInfo = CreateCardAnimationInfo(HandLocation, CardIndex, bFaceUp);
+	if (Hand == PlayerHand)
+	{
+		PlayerHandActors.Add(AnimInfo.CardActor);
+	}
+	else if (Hand == DealerHand)
+	{
+		DealerHandActors.Add(AnimInfo.CardActor);
+	}
+
+	return AnimInfo;
 }
 
 FDealAnimationInfo ABlackJackGameMode::CreateCardAnimationInfo(const AActor* HandLocation,
