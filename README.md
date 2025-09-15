@@ -52,17 +52,154 @@ UE特有の概念は以下に記載
 ```
 Source/BlackJack/
 ├── Runtime/
-│   ├── Behaviour/
-│   │   ├── BlackJackGameMode.cpp
-│   │   └── BlackJackGameMode.h
-│   ├── Core/
-│   │   ├── Card.cpp
+│   ├── Behaviour/                    # ゲームフロー制御
+│   │   ├── BlackJackGameMode.cpp     # ゲームルール・進行管理
+│   │   ├── BlackJackGameMode.h
+│   │   ├── BlackJackGameState.cpp    # ゲーム状態管理
+│   │   ├── BlackJackGameState.h
+│   │   ├── BlackJackPlayerController.cpp  # プレイヤー入力処理
+│   │   └── BlackJackPlayerController.h
+│   ├── Core/                          # ゲームのコアロジック
+│   │   ├── Card.cpp                  # カードクラス
 │   │   ├── Card.h
-│   │   ├── Deck.cpp
+│   │   ├── Deck.cpp                  # デッキクラス（山札）
 │   │   ├── Deck.h
-│   │   ├── Hand.cpp
+│   │   ├── Hand.cpp                  # 手札クラス
 │   │   └── Hand.h
-│   └── UI/
-├── BlackJack.cpp
+│   └── Interface/                    # ブループリント連携
+│       └── BPCard.h                  # カードインターフェース
+├── BlackJack.cpp                     # モジュール定義
 └── BlackJack.h
+
+Content/
+└── Blueprints/
+    └── UI/
+        └── WBP_GameScreen.uasset     # ゲーム画面UI
+```
+
+## クラス図
+
+```mermaid
+classDiagram
+    %% Core Classes (UObject)
+    class UCard {
+        +ESuit Suit
+        +ERank Rank
+        +int32 GetValue()
+        +FString GetDisplayName()
+        +bool IsAce()
+        +bool IsFaceCard()
+    }
+
+    class UDeck {
+        -TArray~UCard*~ Cards
+        -FRandomStream RandomStream
+        +void Initialize(int32 NumDecks)
+        +UCard* DrawCard()
+        +void Shuffle()
+        +int32 GetRemainingCards()
+        +float GetRemainingCardsPercentage()
+    }
+
+    class UHand {
+        -TArray~UCard*~ Cards
+        +void AddCard(UCard* Card)
+        +int32 GetSoftScore()
+        +int32 GetHardScore()
+        +bool IsBusted()
+        +bool IsBlackJack()
+        +void Clear()
+        +TArray~UCard*~ GetCards()
+    }
+
+    %% Actor Classes
+    class ABlackJackGameMode {
+        -UDeck* Deck
+        -UHand* PlayerHand
+        -UHand* DealerHand
+        -EGameState CurrentState
+        -int32 DeckCount
+        +void StartNewGame()
+        +void PlayerHit()
+        +void PlayerStand()
+        +void DealInitialCards()
+        +void DealerTurn()
+        +EGameResult DetermineWinner()
+        +void OnCardDealt(FDealAnimationInfo)
+        +void ProcessNextDealStep()
+    }
+
+    class ABlackJackGameState {
+        +int32 PlayerScore
+        +int32 DealerScore
+        +int32 PlayerWins
+        +int32 DealerWins
+        +int32 Draws
+        +void UpdateScore()
+        +void ResetRound()
+    }
+
+    class ABlackJackPlayerController {
+        +void BeginPlay()
+        +void SetupInputComponent()
+        +void OnHitPressed()
+        +void OnStandPressed()
+        +void OnNewGamePressed()
+    }
+
+    %% Interface
+    class IBPCard {
+        <<interface>>
+        +void UpdateCardDisplay(ESuit, ERank)
+        +void SetFaceUp(bool)
+        +void PlayDealAnimation()
+    }
+
+    %% Relationships
+    ABlackJackGameMode --> UDeck : owns
+    ABlackJackGameMode --> UHand : owns (Player/Dealer)
+    UDeck --> UCard : contains
+    UHand --> UCard : contains
+    ABlackJackGameMode --> ABlackJackGameState : uses
+    ABlackJackPlayerController --> ABlackJackGameMode : controls
+    UCard ..|> IBPCard : implements (in BP)
+
+    %% Enums
+    class ESuit {
+        <<enumeration>>
+        Hearts
+        Diamonds
+        Clubs
+        Spades
+    }
+
+    class ERank {
+        <<enumeration>>
+        Ace
+        Two...Ten
+        Jack
+        Queen
+        King
+    }
+
+    class EGameState {
+        <<enumeration>>
+        Idle
+        DealingInitialCards
+        PlayerTurn
+        DealerTurn
+        GameOver
+    }
+
+    class EGameResult {
+        <<enumeration>>
+        PlayerWins
+        DealerWins
+        Draw
+    }
+
+    UCard --> ESuit : uses
+    UCard --> ERank : uses
+    ABlackJackGameMode --> EGameState : uses
+    ABlackJackGameMode --> EGameResult : uses
 ```
