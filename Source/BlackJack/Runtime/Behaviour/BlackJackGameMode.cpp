@@ -280,7 +280,6 @@ FDealAnimationInfo ABlackJackGameMode::CreateCardAnimationInfo(const AActor* Han
 	FVector TargetLocation = HandLocation->GetActorLocation() + (HandCardOffset * CardIndex);
 	TargetLocation.Z += CardZOffset * CardIndex;
 
-	UE_LOG(LogTemp, Log, TEXT("TargetLocation: %s, CardIndex: %d"), *TargetLocation.ToString(), CardIndex);
 	return {CardActor, TargetLocation, false, bFaceUp};
 }
 
