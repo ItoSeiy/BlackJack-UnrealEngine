@@ -1,5 +1,6 @@
 #include "BlackJack/BlackJack.h"
 #include "BlackJack/Runtime/Behaviour/BlackjackGameMode.h"
+#include "BlackJack/Runtime/Behaviour/BlackJackGameState.h"
 #include "BlackJack/Runtime/Core/Hand.h"
 #include "BlackJack/Runtime/Core/Deck.h"
 #include "BlackJack/Runtime/Interface/BPCard.h"
@@ -14,7 +15,7 @@ void ABlackJackGameMode::PlayerHit()
 	}
 
 	const FDealAnimationInfo AnimInfo = DealCard(PlayerHand, true);
-	OnCardDealtAnimation.Broadcast(AnimInfo);
+	OnCardDealtAnimation.Broadcast(BlackJackConstants::Animation_PlayerHit, AnimInfo);
 
 	UE_LOG(LogTemp, Log, TEXT("Player Hit, Total: %d"), PlayerHand->GetTotalValue());
 
@@ -28,6 +29,12 @@ void ABlackJackGameMode::PlayerHit()
 void ABlackJackGameMode::PlayerStand()
 {
 	UE_LOG(LogTemp, Log, TEXT("Player Stand, Total: %d"), PlayerHand->GetTotalValue());
+
+	if (auto* BlackJackGameState = Cast<ABlackJackGameState>(GetWorld()->GetGameState()))
+	{
+		BlackJackGameState->SetGamePhase(EBlackJackGamePhase::DealerTurn);
+	}
+
 	StartDealerTurn();
 }
 
@@ -58,7 +65,7 @@ void ABlackJackGameMode::StartDealerTurn()
 
 	if (AnimationInfos.Num() > 0)
 	{
-		OnDealSequenceStart.Broadcast(AnimationInfos);
+		OnDealSequenceStart.Broadcast(BlackJackConstants::Animation_DealerHit, AnimationInfos);
 	}
 
 	if (DealerHand->IsBust())
@@ -105,11 +112,21 @@ void ABlackJackGameMode::DetermineWinner()
 		UE_LOG(LogTemp, Log, TEXT("Push, %d vs %d"), PlayerTotal, DealerTotal);
 	}
 
+	if (auto* BlackJackGameState = Cast<ABlackJackGameState>(GetWorld()->GetGameState()))
+	{
+		BlackJackGameState->SetGamePhase(EBlackJackGamePhase::WaitingForRestart);
+	}
+
 	UE_LOG(LogTemp, Warning, TEXT("== Game Over == "));
 }
 
 void ABlackJackGameMode::InitializeGame()
 {
+	if (auto* BlackJackGameState = Cast<ABlackJackGameState>(GetWorld()->GetGameState()))
+	{
+		BlackJackGameState->SetGamePhase(EBlackJackGamePhase::InitialDeal);
+	}
+
 	StartGame();
 }
 
@@ -268,5 +285,5 @@ void ABlackJackGameMode::DealCardToHand()
 	AnimationInfos.Add(DealCard(PlayerHand, true));
 	AnimationInfos.Add(DealCard(DealerHand, false));
 
-	OnDealSequenceStart.Broadcast(AnimationInfos);
+	OnDealSequenceStart.Broadcast(BlackJackConstants::Animation_InitialDeal, AnimationInfos);
 }

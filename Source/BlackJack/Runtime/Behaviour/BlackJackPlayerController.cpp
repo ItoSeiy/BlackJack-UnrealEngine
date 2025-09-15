@@ -1,6 +1,7 @@
 #include "BlackJack/Runtime/Behaviour/BlackJackPlayerController.h"
 
 #include "BlackjackGameMode.h"
+#include "BlackJackGameState.h"
 #include "BlackJack/BlackJack.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -22,6 +23,14 @@ void ABlackJackPlayerController::SetupInputComponent()
 
 void ABlackJackPlayerController::Hit()
 {
+	if (auto* GameState = Cast<ABlackJackGameState>(
+		GetWorld()->GetGameState()); !GameState || !GameState->IsPlayerInputAllowed())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("入力無効中 - 現在のステート: %d"),
+		       GameState ? (int32)GameState->CurrentGamePhase : -1);
+		return;
+	}
+
 	auto* GameMode = Cast<ABlackJackGameMode>(UGameplayStatics::GetGameMode(this));
 
 	if (!GameMode)
@@ -35,6 +44,14 @@ void ABlackJackPlayerController::Hit()
 
 void ABlackJackPlayerController::Stand()
 {
+	if (auto* GameState = Cast<ABlackJackGameState>(
+		GetWorld()->GetGameState()); !GameState || !GameState->IsPlayerInputAllowed())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("入力無効中 - 現在のステート: %d"),
+		       GameState ? (int32)GameState->CurrentGamePhase : -1);
+		return;
+	}
+
 	auto* GameMode = Cast<ABlackJackGameMode>(UGameplayStatics::GetGameMode(this));
 
 	if (!GameMode)

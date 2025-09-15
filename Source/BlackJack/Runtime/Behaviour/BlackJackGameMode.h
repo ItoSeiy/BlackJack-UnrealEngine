@@ -24,11 +24,16 @@ struct FDealAnimationInfo
 	bool bFaceUp = false;
 };
 
-// NOTE: DECLARE_DYNAMIC_MULTICAST_DELEGATE
-// Blueprintで1つのパラメータを持つイベントを定義するためのマクロ
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnDealSequenceStart, const TArray<FDealAnimationInfo>&, AnimationInfos);
+// NOTE: DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams
+// Blueprintで2つのパラメータを持つイベントを定義するためのマクロ
+// アニメーション種別を追加してBlueprint側で判別可能にする
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnDealSequenceStart,
+	const FName&, AnimationType,
+	const TArray<FDealAnimationInfo>&, AnimationInfos);
 
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnCardDealtAnimation, const FDealAnimationInfo&, AnimationInfo);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnCardDealtAnimation,
+	const FName&, AnimationType,
+	const FDealAnimationInfo&, AnimationInfo);
 
 /// <summary>
 /// ゲームのルールと状態を定義するクラス
