@@ -15,7 +15,7 @@ public:
 	// Unreal Engineのマクロ。ブループリントから関数を呼び出せるようにする。
 	// "Callable"は、実行ピンが必要な、状態を変更する可能性がある関数であることを示す。
 	UFUNCTION(BlueprintCallable)
-	void InitializeDeck();
+	void InitializeDeck(int32 DeckCount = 1);
 
 	UFUNCTION(BlueprintCallable)
 	UCard* DrawCard();

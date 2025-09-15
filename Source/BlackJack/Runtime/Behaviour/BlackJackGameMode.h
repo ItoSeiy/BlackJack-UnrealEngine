@@ -129,11 +129,9 @@ private:
 	UPROPERTY(EditDefaultsOnly, Category = "BlackJack Settings")
 	FVector HandCardOffset;
 
-	// デッキ数設定（何個のデッキを使用するか）
 	UPROPERTY(EditDefaultsOnly, Category = "BlackJack Settings", meta = (ClampMin = "1", ClampMax = "8"))
 	int32 DeckCount;
 
-	// 初期デッキ総枚数（動的に計算される）
 	UPROPERTY()
 	int32 InitialDeckSize = 0;
 };

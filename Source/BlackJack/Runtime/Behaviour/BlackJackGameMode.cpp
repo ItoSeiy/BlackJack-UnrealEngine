@@ -112,11 +112,6 @@ void ABlackJackGameMode::DetermineWinner()
 		UE_LOG(LogTemp, Log, TEXT("Push, %d vs %d"), PlayerTotal, DealerTotal);
 	}
 
-	if (auto* BlackJackGameState = Cast<ABlackJackGameState>(GetWorld()->GetGameState()))
-	{
-		BlackJackGameState->SetGamePhase(EBlackJackGamePhase::WaitingForRestart);
-	}
-
 	UE_LOG(LogTemp, Warning, TEXT("== Game Over == "));
 }
 
@@ -153,11 +148,10 @@ void ABlackJackGameMode::StartGame()
 	// NewObjectのにthisを渡すことで、Deckの所有者をABlackJackGameModeと定義することで、
 	// ABlackJackGameModeが破棄されない限り、Deckも破棄されないようにする。
 	Deck = NewObject<UDeck>(this);
-	Deck->InitializeDeck();
+	Deck->InitializeDeck(DeckCount);
 
-	// 初期デッキサイズを記録（デッキ数 × 52枚）
 	InitialDeckSize = DeckCount * 52;
-	UE_LOG(LogTemp, Log, TEXT("デッキ初期化: %d個のデッキ、総枚数: %d"), DeckCount, InitialDeckSize);
+	UE_LOG(LogTemp, Log, TEXT("デッキ初期化: デッキ個数: %d, 総枚数: %d"), DeckCount, InitialDeckSize);
 
 	PlayerHand = NewObject<UHand>(this);
 	DealerHand = NewObject<UHand>(this);
@@ -224,7 +218,6 @@ void ABlackJackGameMode::SpawnCardActors()
 				UE_LOG(LogTemp, Error, TEXT("BP_Playing_CardがIBPCardインターフェースを実装していません"));
 			}
 
-			NewCardActor->SetActorEnableCollision(false);
 			CardActorPool.Add(NewCardActor);
 		}
 	}
@@ -316,7 +309,16 @@ void ABlackJackGameMode::ClearHands()
 		DealerHand->ClearHand();
 	}
 
-	// 手札アクター配列もクリア
+	for (const auto Actor : PlayerHandActors)
+	{
+		Actor->Destroy();
+	}
+
+	for (const auto Actor : DealerHandActors)
+	{
+		Actor->Destroy();
+	}
+
 	PlayerHandActors.Empty();
 	DealerHandActors.Empty();
 
@@ -374,7 +376,7 @@ void ABlackJackGameMode::ResetDeck()
 	}
 
 	// デッキをリセットしてシャッフル
-	Deck->InitializeDeck();
+	Deck->InitializeDeck(DeckCount);
 
 	UE_LOG(LogTemp, Log, TEXT("デッキをリセットしました"));
 }

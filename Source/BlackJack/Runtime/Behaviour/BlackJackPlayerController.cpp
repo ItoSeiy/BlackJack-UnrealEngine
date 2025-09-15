@@ -68,9 +68,8 @@ void ABlackJackPlayerController::Stand()
 
 void ABlackJackPlayerController::Restart()
 {
-	// WaitingForRestart時のみリスタート可能
-	auto* GameState = Cast<ABlackJackGameState>(GetWorld()->GetGameState());
-	if (!GameState || GameState->CurrentGamePhase != EBlackJackGamePhase::WaitingForRestart)
+	if (const auto* GameState = Cast<ABlackJackGameState>(GetWorld()->GetGameState());
+		!GameState || GameState->CurrentGamePhase != EBlackJackGamePhase::WaitingForRestart)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("入力無効中 - 現在のステート: %s"),
 		       GameState ? *ABlackJackGameState::ToString(GameState->CurrentGamePhase) : TEXT("NULL"));
