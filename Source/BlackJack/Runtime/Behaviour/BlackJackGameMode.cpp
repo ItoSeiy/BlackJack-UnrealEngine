@@ -133,8 +133,6 @@ void ABlackJackGameMode::RestartGame()
 	CheckAndResetDeckIfNeeded();
 
 	InitializeGame();
-
-	UE_LOG(LogTemp, Log, TEXT("ゲームリスタート"));
 }
 
 void ABlackJackGameMode::StartGame()
@@ -151,7 +149,7 @@ void ABlackJackGameMode::StartGame()
 	Deck->InitializeDeck(DeckCount);
 
 	InitialDeckSize = DeckCount * 52;
-	UE_LOG(LogTemp, Log, TEXT("デッキ初期化: デッキ個数: %d, 総枚数: %d"), DeckCount, InitialDeckSize);
+	UE_LOG(LogTemp, Log, TEXT("InitializeDeck: DeckCount: %d, CardCount: %d"), DeckCount, InitialDeckSize);
 
 	PlayerHand = NewObject<UHand>(this);
 	DealerHand = NewObject<UHand>(this);
@@ -322,8 +320,6 @@ void ABlackJackGameMode::ClearHands()
 
 	PlayerHandActors.Empty();
 	DealerHandActors.Empty();
-
-	UE_LOG(LogTemp, Log, TEXT("手札をリセット"));
 }
 
 void ABlackJackGameMode::CheckAndResetDeckIfNeeded()
