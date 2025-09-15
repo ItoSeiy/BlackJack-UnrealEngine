@@ -18,6 +18,9 @@ struct FDealAnimationInfo
 	FVector TargetLocation = FVector::ZeroVector;
 
 	UPROPERTY(BlueprintReadOnly)
+	bool bOnlyFaceUpRotate = false;
+
+	UPROPERTY(BlueprintReadOnly)
 	bool bFaceUp = false;
 };
 

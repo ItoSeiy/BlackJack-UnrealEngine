@@ -28,8 +28,5 @@ public:
 	void RotateCard();
 
 	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable, Category = "Card Interface")
-	void UnrotateCard();
-
-	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable, Category = "Card Interface")
 	void AnimateMove(FVector TargetLocation, bool bFaceUpFlag);
 };
