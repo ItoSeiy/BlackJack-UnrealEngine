@@ -38,16 +38,9 @@ class BLACKJACK_API UCard : public UObject
 public:
 	void SetValue(EBlackJackSuit InSuit, int32 InRank);
 
-	// NOTE: UFUNCTION(BlueprintPure)
-	// Unreal Engineのマクロ。ブループリントから関数を呼び出せるようにする。
-	// "Pure"は、実行ピンがなく、そのクラスの状態を変更しない（const）関数であることを示す。
-	UFUNCTION(BlueprintPure)
 	int32 GetValue() const;
 
-	// NOTE: UPROPERTY(BlueprintReadOnly)
-	// Unreal Engineのリフレクションシステムにプロパティを登録するマクロ。
-	// "BlueprintReadOnly"は、ブループリントから値の読み取りのみを許可する。
-	UPROPERTY(BlueprintReadOnly)
+	UPROPERTY()
 	int32 Rank;
 
 	UPROPERTY(BlueprintReadOnly)

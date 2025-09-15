@@ -131,7 +131,6 @@ void ABlackJackGameMode::RestartGame()
 
 	CheckAndResetDeckIfNeeded();
 
-	// ゲームを再開始
 	InitializeGame();
 
 	UE_LOG(LogTemp, Log, TEXT("ゲームリスタート"));

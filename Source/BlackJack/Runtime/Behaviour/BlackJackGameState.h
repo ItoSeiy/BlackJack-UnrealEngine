@@ -25,20 +25,17 @@ class BLACKJACK_API ABlackJackGameState : public AGameStateBase
 	GENERATED_BODY()
 
 public:
-	UPROPERTY(BlueprintReadOnly, Category = "BlackJack")
 	EBlackJackGamePhase CurrentGamePhase = EBlackJackGamePhase::None;
+
+	void SetGamePhase(EBlackJackGamePhase NewPhase);
+
+	bool IsPlayerInputAllowed() const;
+
+	static FString ToString(EBlackJackGamePhase Phase);
 
 	UPROPERTY(BlueprintAssignable, Category = "BlackJack Events")
 	FOnGamePhaseChanged OnGamePhaseChanged;
 
 	UFUNCTION(BlueprintCallable, Category = "BlackJack")
-	void SetGamePhase(EBlackJackGamePhase NewPhase);
-
-	UFUNCTION(BlueprintPure, Category = "BlackJack")
-	bool IsPlayerInputAllowed() const;
-
-	UFUNCTION(BlueprintCallable, Category = "BlackJack")
 	void NotifyAnimationComplete(const FName& AnimationType);
-
-	static FString ToString(EBlackJackGamePhase Phase);
 };
