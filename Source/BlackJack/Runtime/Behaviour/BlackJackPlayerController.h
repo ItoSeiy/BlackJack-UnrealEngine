@@ -19,6 +19,9 @@ public:
 	UFUNCTION(Exec)
 	void Stand();
 
+	UFUNCTION(Exec)
+	void Restart();
+
 private:
 	// NOTE: 入力を設定するためのUEライフサイクル関数
 	virtual void SetupInputComponent() override;

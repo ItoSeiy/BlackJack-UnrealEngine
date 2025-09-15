@@ -1,14 +1,14 @@
 #include "BlackJack/Runtime/Behaviour/BlackJackGameState.h"
 #include "BlackJack/BlackJack.h"
 
-void ABlackJackGameState::SetGamePhase(EBlackJackGamePhase NewPhase)
+void ABlackJackGameState::SetGamePhase(const EBlackJackGamePhase NewPhase)
 {
 	if (CurrentGamePhase != NewPhase)
 	{
 		const EBlackJackGamePhase OldPhase = CurrentGamePhase;
 		CurrentGamePhase = NewPhase;
 
-		UE_LOG(LogTemp, Warning, TEXT("GameState: %d -> %d"), (int32)OldPhase, (int32)NewPhase);
+		UE_LOG(LogTemp, Warning, TEXT("GameState: %s -> %s"), *ToString(OldPhase), *ToString(NewPhase));
 
 		OnGamePhaseChanged.Broadcast(NewPhase);
 	}
@@ -30,5 +30,24 @@ void ABlackJackGameState::NotifyAnimationComplete(const FName& AnimationType)
 	{
 		SetGamePhase(EBlackJackGamePhase::WaitingForRestart);
 		UE_LOG(LogTemp, Log, TEXT("Daler Animation Complete"));
+	}
+}
+
+FString ABlackJackGameState::ToString(EBlackJackGamePhase Phase)
+{
+	switch (Phase)
+	{
+	case EBlackJackGamePhase::None:
+		return TEXT("None");
+	case EBlackJackGamePhase::InitialDeal:
+		return TEXT("InitialDeal");
+	case EBlackJackGamePhase::PlayerTurn:
+		return TEXT("PlayerTurn");
+	case EBlackJackGamePhase::DealerTurn:
+		return TEXT("DealerTurn");
+	case EBlackJackGamePhase::WaitingForRestart:
+		return TEXT("WaitingForRestart");
+	default:
+		return TEXT("Unknown");
 	}
 }

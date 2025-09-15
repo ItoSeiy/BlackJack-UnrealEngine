@@ -21,6 +21,8 @@ public:
 
 	const TArray<UCard*>& GetCards() const { return Cards; }
 
+	void ClearHand() { Cards.Empty(); }
+
 private:
 	UPROPERTY()
 	TArray<UCard*> Cards;

@@ -19,6 +19,9 @@ void ABlackJackPlayerController::SetupInputComponent()
 
 	InputComponent->BindAction(BlackJackConstants::Input_Action_Stand, IE_Released, this,
 	                           &ABlackJackPlayerController::Stand);
+
+	InputComponent->BindAction(BlackJackConstants::Input_Action_Restart, IE_Released, this,
+	                           &ABlackJackPlayerController::Restart);
 }
 
 void ABlackJackPlayerController::Hit()
@@ -26,8 +29,8 @@ void ABlackJackPlayerController::Hit()
 	if (auto* GameState = Cast<ABlackJackGameState>(
 		GetWorld()->GetGameState()); !GameState || !GameState->IsPlayerInputAllowed())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("入力無効中 - 現在のステート: %d"),
-		       GameState ? (int32)GameState->CurrentGamePhase : -1);
+		UE_LOG(LogTemp, Warning, TEXT("入力無効中 - 現在のステート: %s"),
+		       GameState ? *ABlackJackGameState::ToString(GameState->CurrentGamePhase) : TEXT("NULL"));
 		return;
 	}
 
@@ -47,8 +50,8 @@ void ABlackJackPlayerController::Stand()
 	if (auto* GameState = Cast<ABlackJackGameState>(
 		GetWorld()->GetGameState()); !GameState || !GameState->IsPlayerInputAllowed())
 	{
-		UE_LOG(LogTemp, Warning, TEXT("入力無効中 - 現在のステート: %d"),
-		       GameState ? (int32)GameState->CurrentGamePhase : -1);
+		UE_LOG(LogTemp, Warning, TEXT("入力無効中 - 現在のステート: %s"),
+		       GameState ? *ABlackJackGameState::ToString(GameState->CurrentGamePhase) : TEXT("NULL"));
 		return;
 	}
 
@@ -61,4 +64,26 @@ void ABlackJackPlayerController::Stand()
 	}
 
 	GameMode->PlayerStand();
+}
+
+void ABlackJackPlayerController::Restart()
+{
+	// WaitingForRestart時のみリスタート可能
+	auto* GameState = Cast<ABlackJackGameState>(GetWorld()->GetGameState());
+	if (!GameState || GameState->CurrentGamePhase != EBlackJackGamePhase::WaitingForRestart)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("入力無効中 - 現在のステート: %s"),
+		       GameState ? *ABlackJackGameState::ToString(GameState->CurrentGamePhase) : TEXT("NULL"));
+		return;
+	}
+
+	auto* GameMode = Cast<ABlackJackGameMode>(UGameplayStatics::GetGameMode(this));
+
+	if (!GameMode)
+	{
+		UE_LOG(LogTemp, Error, TEXT("GameModeが取得できません"));
+		return;
+	}
+
+	GameMode->RestartGame();
 }

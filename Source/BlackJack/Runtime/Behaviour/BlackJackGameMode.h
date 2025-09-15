@@ -28,12 +28,12 @@ struct FDealAnimationInfo
 // Blueprintで2つのパラメータを持つイベントを定義するためのマクロ
 // アニメーション種別を追加してBlueprint側で判別可能にする
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnDealSequenceStart,
-	const FName&, AnimationType,
-	const TArray<FDealAnimationInfo>&, AnimationInfos);
+                                             const FName&, AnimationType,
+                                             const TArray<FDealAnimationInfo>&, AnimationInfos);
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnCardDealtAnimation,
-	const FName&, AnimationType,
-	const FDealAnimationInfo&, AnimationInfo);
+                                             const FName&, AnimationType,
+                                             const FDealAnimationInfo&, AnimationInfo);
 
 /// <summary>
 /// ゲームのルールと状態を定義するクラス
@@ -56,6 +56,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "BlackJack Events")
 	void InitializeGame();
+
+	UFUNCTION(BlueprintCallable, Category = "BlackJack")
+	void RestartGame();
 
 	UPROPERTY(BlueprintAssignable, Category = "BlackJack Events")
 	FOnDealSequenceStart OnDealSequenceStart;
@@ -92,12 +95,16 @@ private:
 
 	void DealCardToHand();
 
-	// カードを引いてアニメーション情報を作成する共通メソッド
 	FDealAnimationInfo DealCard(UHand* Hand, bool bFaceUp = true);
 
-	// アニメーション情報を生成する共通メソッド
 	FDealAnimationInfo CreateCardAnimationInfo(const AActor* HandLocation, int32 CardIndex,
 	                                           bool bFaceUp);
+
+	void ClearHands();
+
+	void CheckAndResetDeckIfNeeded();
+
+	void ResetDeck();
 
 	// NOTE: TSubclassOf<AActor>
 	// アクターのブループリントなら何でも格納できる型
@@ -121,4 +128,12 @@ private:
 
 	UPROPERTY(EditDefaultsOnly, Category = "BlackJack Settings")
 	FVector HandCardOffset;
+
+	// デッキ数設定（何個のデッキを使用するか）
+	UPROPERTY(EditDefaultsOnly, Category = "BlackJack Settings", meta = (ClampMin = "1", ClampMax = "8"))
+	int32 DeckCount;
+
+	// 初期デッキ総枚数（動的に計算される）
+	UPROPERTY()
+	int32 InitialDeckSize = 0;
 };

@@ -130,6 +130,18 @@ void ABlackJackGameMode::InitializeGame()
 	StartGame();
 }
 
+void ABlackJackGameMode::RestartGame()
+{
+	ClearHands();
+
+	CheckAndResetDeckIfNeeded();
+
+	// ゲームを再開始
+	InitializeGame();
+
+	UE_LOG(LogTemp, Log, TEXT("ゲームリスタート"));
+}
+
 void ABlackJackGameMode::StartGame()
 {
 	// NOTE: メモリ管理について
@@ -142,6 +154,10 @@ void ABlackJackGameMode::StartGame()
 	// ABlackJackGameModeが破棄されない限り、Deckも破棄されないようにする。
 	Deck = NewObject<UDeck>(this);
 	Deck->InitializeDeck();
+
+	// 初期デッキサイズを記録（デッキ数 × 52枚）
+	InitialDeckSize = DeckCount * 52;
+	UE_LOG(LogTemp, Log, TEXT("デッキ初期化: %d個のデッキ、総枚数: %d"), DeckCount, InitialDeckSize);
 
 	PlayerHand = NewObject<UHand>(this);
 	DealerHand = NewObject<UHand>(this);
@@ -286,4 +302,79 @@ void ABlackJackGameMode::DealCardToHand()
 	AnimationInfos.Add(DealCard(DealerHand, false));
 
 	OnDealSequenceStart.Broadcast(BlackJackConstants::Animation_InitialDeal, AnimationInfos);
+}
+
+void ABlackJackGameMode::ClearHands()
+{
+	if (PlayerHand)
+	{
+		PlayerHand->ClearHand();
+	}
+
+	if (DealerHand)
+	{
+		DealerHand->ClearHand();
+	}
+
+	// 手札アクター配列もクリア
+	PlayerHandActors.Empty();
+	DealerHandActors.Empty();
+
+	UE_LOG(LogTemp, Log, TEXT("手札をリセット"));
+}
+
+void ABlackJackGameMode::CheckAndResetDeckIfNeeded()
+{
+	if (!Deck)
+	{
+		UE_LOG(LogTemp, Error, TEXT("デッキが初期化されていません"));
+		return;
+	}
+
+	const int32 RemainingCards = Deck->GetCards().Num();
+	const float RemainingPercentage = static_cast<float>(RemainingCards) / static_cast<float>(InitialDeckSize);
+
+	UE_LOG(LogTemp, Log, TEXT("デッキ残り: %d/%d枚 (%.1f%%)"), RemainingCards, InitialDeckSize, RemainingPercentage * 100.0f);
+
+	if (RemainingPercentage <= BlackJackConstants::Deck_Reset_Threshold)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("デッキが%d%%以下になったためリセットします"),
+		       static_cast<int32>(BlackJackConstants::Deck_Reset_Threshold * 100));
+		ResetDeck();
+	}
+}
+
+void ABlackJackGameMode::ResetDeck()
+{
+	if (!Deck)
+	{
+		UE_LOG(LogTemp, Error, TEXT("デッキが初期化されていません"));
+		return;
+	}
+
+	// 使用済みカードアクターをデッキに戻す
+	for (AActor* CardActor : PlayerHandActors)
+	{
+		if (CardActor)
+		{
+			CardActorPool.Add(CardActor);
+			// カードをデッキ位置に戻す
+			CardActor->SetActorLocation(DeckLocation->GetActorLocation());
+		}
+	}
+
+	for (AActor* CardActor : DealerHandActors)
+	{
+		if (CardActor)
+		{
+			CardActorPool.Add(CardActor);
+			// カードをデッキ位置に戻す
+			CardActor->SetActorLocation(DeckLocation->GetActorLocation());
+		}
+	}
+
+	// デッキをリセットしてシャッフル
+	Deck->InitializeDeck();
+
+	UE_LOG(LogTemp, Log, TEXT("デッキをリセットしました"));
 }

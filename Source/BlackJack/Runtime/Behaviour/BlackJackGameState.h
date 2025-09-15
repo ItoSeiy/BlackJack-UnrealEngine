@@ -39,4 +39,6 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "BlackJack")
 	void NotifyAnimationComplete(const FName& AnimationType);
+
+	static FString ToString(EBlackJackGamePhase Phase);
 };
