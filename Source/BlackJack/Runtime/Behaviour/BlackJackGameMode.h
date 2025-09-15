@@ -46,6 +46,9 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void PlayerStand();
 
+	UFUNCTION(BlueprintCallable, Category = "BlackJack Events")
+	void InitializeGame();
+
 	UPROPERTY(BlueprintAssignable, Category = "BlackJack Events")
 	FOnDealSequenceStart OnDealSequenceStart;
 
@@ -53,9 +56,6 @@ public:
 	FOnCardDealtAnimation OnCardDealtAnimation;
 
 private:
-	// NOTE: UnityのStart()に相当
-	virtual void BeginPlay() override;
-
 	void StartDealerTurn();
 
 	void DetermineWinner();

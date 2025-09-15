@@ -31,14 +31,6 @@ void ABlackJackGameMode::PlayerStand()
 	StartDealerTurn();
 }
 
-void ABlackJackGameMode::BeginPlay()
-{
-	// UEにおいて、ライフサイクルをオーバーライドする際には親クラスのBeginPlayを呼び出す必要がある
-	Super::BeginPlay();
-
-	StartGame();
-}
-
 void ABlackJackGameMode::StartDealerTurn()
 {
 	if (!DealerHand || !Deck)
@@ -110,6 +102,11 @@ void ABlackJackGameMode::DetermineWinner()
 	}
 
 	UE_LOG(LogTemp, Warning, TEXT("== Game Over == "));
+}
+
+void ABlackJackGameMode::InitializeGame()
+{
+	StartGame();
 }
 
 void ABlackJackGameMode::StartGame()
@@ -240,7 +237,8 @@ FDealAnimationInfo ABlackJackGameMode::CreateCardAnimationInfo(const AActor* Han
                                                                const bool bFaceUp)
 {
 	AActor* CardActor = CardActorPool.Pop();
-	const FVector TargetLocation = HandLocation->GetActorLocation() + (HandCardOffset * CardIndex);
+	FVector TargetLocation = HandLocation->GetActorLocation() + (HandCardOffset * CardIndex);
+	TargetLocation.Z += CardZOffset * CardIndex;
 
 	return {CardActor, TargetLocation, bFaceUp};
 }
