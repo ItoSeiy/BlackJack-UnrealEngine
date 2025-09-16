@@ -36,33 +36,26 @@ Content/
 classDiagram
     %% Core Classes (UObject)
     class UCard {
-        +ESuit Suit
-        +ERank Rank
+        +int32 Rank
+        +EBlackJackSuit Suit
+        +void SetValue(EBlackJackSuit, int32)
         +int32 GetValue()
-        +FString GetDisplayName()
-        +bool IsAce()
-        +bool IsFaceCard()
     }
 
     class UDeck {
         -TArray~UCard*~ Cards
-        -FRandomStream RandomStream
-        +void Initialize(int32 NumDecks)
+        +void InitializeDeck(int32 DeckCount)
         +UCard* DrawCard()
-        +void Shuffle()
-        +int32 GetRemainingCards()
-        +float GetRemainingCardsPercentage()
+        +TArray~UCard*~ GetCards()
     }
 
     class UHand {
         -TArray~UCard*~ Cards
-        +void AddCard(UCard* Card)
-        +int32 GetSoftScore()
-        +int32 GetHardScore()
-        +bool IsBusted()
-        +bool IsBlackJack()
-        +void Clear()
+        +void AddCard(UCard*)
+        +int32 GetTotalValue()
+        +bool IsBust()
         +TArray~UCard*~ GetCards()
+        +void ClearHand()
     }
 
     %% Actor Classes
@@ -70,91 +63,135 @@ classDiagram
         -UDeck* Deck
         -UHand* PlayerHand
         -UHand* DealerHand
-        -EGameState CurrentState
+        -TArray~AActor*~ CardActorPool
+        -TArray~AActor*~ PlayerHandActors
+        -TArray~AActor*~ DealerHandActors
+        -TSubclassOf~AActor~ CardBlueprint
+        -AActor* DeckLocation
+        -AActor* PlayerHandStartLocation
+        -AActor* DealerHandStartLocation
+        -float CardZOffset
+        -FVector HandCardOffset
         -int32 DeckCount
-        +void StartNewGame()
+        -int32 InitialDeckSize
+        +void StartGame()
         +void PlayerHit()
         +void PlayerStand()
-        +void DealInitialCards()
-        +void DealerTurn()
-        +EGameResult DetermineWinner()
-        +void OnCardDealt(FDealAnimationInfo)
-        +void ProcessNextDealStep()
+        +void InitializeGame()
+        +void RestartGame()
+        +FOnDealSequenceStart OnDealSequenceStart
+        +FOnPlayerHitAnimation OnPlayerHitAnimation
+        -void StartDealerTurn()
+        -void DetermineWinner()
+        -void SpawnCardActors()
+        -void DealInitialCards()
+        -void DealCardToHand()
+        -FDealAnimationInfo DealCard(UHand*, bool)
+        -FDealAnimationInfo CreateCardAnimationInfo(AActor*, int32, bool)
+        -void ClearHands()
+        -void CheckAndResetDeckIfNeeded()
+        -void ResetDeck()
     }
 
     class ABlackJackGameState {
-        +int32 PlayerScore
-        +int32 DealerScore
-        +int32 PlayerWins
-        +int32 DealerWins
-        +int32 Draws
-        +void UpdateScore()
-        +void ResetRound()
+        +EBlackJackGamePhase CurrentGamePhase
+        +void SetGamePhase(EBlackJackGamePhase)
+        +bool IsPlayerInputAllowed()
+        +FString ToString(EBlackJackGamePhase)
+        +void NotifyAnimationComplete(FName, bool)
+        +FOnGamePhaseChanged OnGamePhaseChanged
     }
 
     class ABlackJackPlayerController {
-        +void BeginPlay()
-        +void SetupInputComponent()
-        +void OnHitPressed()
-        +void OnStandPressed()
-        +void OnNewGamePressed()
+        +void Hit()
+        +void Stand()
+        +void Restart()
+        -void SetupInputComponent()
     }
 
     %% Interface
     class IBPCard {
         <<interface>>
-        +void UpdateCardDisplay(ESuit, ERank)
-        +void SetFaceUp(bool)
-        +void PlayDealAnimation()
+        +void SetupCard(EBlackJackSuit, int32)
+        +void RotateCard()
+        +void AnimateMove(FVector, bool)
     }
+
+    class UBPCard {
+        <<interface base>>
+    }
+
+    %% Structs
+    class FDealAnimationInfo {
+        <<struct>>
+        +AActor* CardActor
+        +FVector TargetLocation
+        +bool bOnlyFaceUpRotate
+        +bool bFaceUp
+    }
+
+    %% Base Classes
+    class UObject {
+        <<Engine Class>>
+    }
+
+    class AGameModeBase {
+        <<Engine Class>>
+    }
+
+    class AGameStateBase {
+        <<Engine Class>>
+    }
+
+    class APlayerController {
+        <<Engine Class>>
+    }
+
+    class UInterface {
+        <<Engine Class>>
+    }
+
+    %% Inheritance
+    UCard --|> UObject
+    UDeck --|> UObject
+    UHand --|> UObject
+    ABlackJackGameMode --|> AGameModeBase
+    ABlackJackGameState --|> AGameStateBase
+    ABlackJackPlayerController --|> APlayerController
+    UBPCard --|> UInterface
+    IBPCard ..|> UBPCard
 
     %% Relationships
     ABlackJackGameMode --> UDeck : owns
     ABlackJackGameMode --> UHand : owns (Player/Dealer)
+    ABlackJackGameMode --> FDealAnimationInfo : creates
     UDeck --> UCard : contains
     UHand --> UCard : contains
     ABlackJackGameMode --> ABlackJackGameState : uses
     ABlackJackPlayerController --> ABlackJackGameMode : controls
-    UCard ..|> IBPCard : implements (in BP)
 
     %% Enums
-    class ESuit {
+    class EBlackJackSuit {
         <<enumeration>>
+        Spades
         Hearts
         Diamonds
         Clubs
-        Spades
     }
 
-    class ERank {
+    class EBlackJackGamePhase {
         <<enumeration>>
-        Ace
-        Two...Ten
-        Jack
-        Queen
-        King
-    }
-
-    class EGameState {
-        <<enumeration>>
-        Idle
-        DealingInitialCards
+        None
+        InitialDeal
         PlayerTurn
         DealerTurn
-        GameOver
+        WaitingForRestart
     }
 
-    class EGameResult {
-        <<enumeration>>
-        PlayerWins
-        DealerWins
-        Draw
-    }
-
-    UCard --> ESuit : uses
-    UCard --> ERank : uses
-    ABlackJackGameMode --> EGameState : uses
-    ABlackJackGameMode --> EGameResult : uses
+    %% Enum Usage
+    UCard --> EBlackJackSuit : uses
+    ABlackJackGameState --> EBlackJackGamePhase : uses
+    IBPCard --> EBlackJackSuit : uses
 ```
 
 ## 学習メモ
