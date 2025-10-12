@@ -14,6 +14,15 @@ enum class EBlackJackGamePhase : uint8
 	WaitingForRestart // リスタート待ち
 };
 
+UENUM(BlueprintType)
+enum EBlackJackGameResult : uint8
+{
+	None,
+	PlayerWin,
+	DealerWin,
+	Push
+};
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnGamePhaseChanged, EBlackJackGamePhase, NewPhase);
 
 /// <summary>
@@ -27,7 +36,11 @@ class BLACKJACK_API ABlackJackGameState : public AGameStateBase
 public:
 	EBlackJackGamePhase CurrentGamePhase = EBlackJackGamePhase::None;
 
+	EBlackJackGameResult CurrentGameResult = None;
+
 	void SetGamePhase(EBlackJackGamePhase NewPhase);
+
+	void SetGameResult(EBlackJackGameResult Result);
 
 	bool IsPlayerInputAllowed() const;
 
@@ -38,4 +51,10 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "BlackJack")
 	void NotifyAnimationComplete(const FName& AnimationType, const bool bIsPlayerBust);
+
+	UFUNCTION(BlueprintCallable, Category = "BlackJack")
+	EBlackJackGamePhase GetCurrentGamePhase() const { return CurrentGamePhase; }
+
+	UFUNCTION(BlueprintCallable, Category = "BlackJack")
+	EBlackJackGameResult GetCurrentGameResult() const { return CurrentGameResult; }
 };

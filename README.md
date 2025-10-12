@@ -29,9 +29,17 @@ Source/BlackJack/
 └── BlackJack.h
 
 Content/
-└── Blueprints/
-    └── UI/
-        └── WBP_GameScreen.uasset     # ゲーム画面UI
+├── Blueprints/
+│   ├── Behaviour/                     # ゲームフロー関連のブループリント
+│   │   ├── BP_BlackJackGameMode.uasset
+│   │   └── BP_BlackJackPlayerController.uasset
+│   ├── Library/                       # ブループリント関数ライブラリ
+│   │   └── BPL_CardConverter.uasset   # 外部アセットとのEnum変化
+│   └── UI/                            # ゲーム画面UI
+│       └── WBP_GameScreen.uasset
+├── Levels/                            # ゲームレベル
+│   └── L_Main.umap
+└── ThirdParty/                        # 3Dオブジェクトやカードの外部の有料アセット
 ```
 
 ## クラス図

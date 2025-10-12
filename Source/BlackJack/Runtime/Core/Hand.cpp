@@ -10,6 +10,16 @@ void UHand::AddCard(UCard* NewCard)
 
 int32 UHand::GetTotalValue() const
 {
+	return GetTotalValueInternal(false);
+}
+
+int32 UHand::GetTotalValueExcludingFaceDown() const
+{
+	return GetTotalValueInternal(true);
+}
+
+int32 UHand::GetTotalValueInternal(const bool bExcludeFaceDown) const
+{
 	int32 TotalValue = 0;
 	int32 AceCount = 0;
 
@@ -20,7 +30,7 @@ int32 UHand::GetTotalValue() const
 	// C#のforeach (var item in collection) に似ている。
 	for (const auto& Card : Cards)
 	{
-		if (!Card)
+		if (!Card || (bExcludeFaceDown && !Card->BFaceUp))
 		{
 			continue;
 		}
@@ -45,4 +55,15 @@ int32 UHand::GetTotalValue() const
 bool UHand::IsBust() const
 {
 	return GetTotalValue() > 21;
+}
+
+void UHand::ResetFaceDown()
+{
+	for (auto* Card : Cards)
+	{
+		if (Card)
+		{
+			Card->BFaceUp = true;
+		}
+	}
 }

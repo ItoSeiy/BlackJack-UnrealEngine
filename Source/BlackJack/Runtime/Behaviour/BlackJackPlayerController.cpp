@@ -26,13 +26,16 @@ void ABlackJackPlayerController::SetupInputComponent()
 
 void ABlackJackPlayerController::Hit()
 {
-	if (auto* GameState = Cast<ABlackJackGameState>(
-		GetWorld()->GetGameState()); !GameState || !GameState->IsPlayerInputAllowed())
+	auto* GameState = Cast<ABlackJackGameState>(GetWorld()->GetGameState());
+
+	if (!GameState || !GameState->IsPlayerInputAllowed())
 	{
 		UE_LOG(LogTemp, Warning, TEXT("入力無効中 - 現在のステート: %s"),
 		       GameState ? *ABlackJackGameState::ToString(GameState->CurrentGamePhase) : TEXT("NULL"));
 		return;
 	}
+
+	GameState->SetGamePhase(EBlackJackGamePhase::None);
 
 	auto* GameMode = Cast<ABlackJackGameMode>(UGameplayStatics::GetGameMode(this));
 

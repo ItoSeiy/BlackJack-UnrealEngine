@@ -45,4 +45,7 @@ public:
 
 	UPROPERTY(BlueprintReadOnly)
 	EBlackJackSuit Suit;
+
+	UPROPERTY()
+	bool BFaceUp = true;
 };

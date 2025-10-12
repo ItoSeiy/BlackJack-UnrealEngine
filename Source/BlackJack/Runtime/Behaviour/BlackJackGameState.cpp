@@ -14,6 +14,14 @@ void ABlackJackGameState::SetGamePhase(const EBlackJackGamePhase NewPhase)
 	}
 }
 
+void ABlackJackGameState::SetGameResult(const EBlackJackGameResult Result)
+{
+	if (CurrentGameResult != Result)
+	{
+		CurrentGameResult = Result;
+	}
+}
+
 bool ABlackJackGameState::IsPlayerInputAllowed() const
 {
 	return CurrentGamePhase == EBlackJackGamePhase::PlayerTurn;
@@ -35,6 +43,10 @@ void ABlackJackGameState::NotifyAnimationComplete(const FName& AnimationType, co
 	{
 		SetGamePhase(EBlackJackGamePhase::WaitingForRestart);
 		UE_LOG(LogTemp, Log, TEXT("Player Bust Animation Complete"));
+	}
+	else if (AnimationType == BlackJackConstants::Animation_PlayerHit)
+	{
+		SetGamePhase(EBlackJackGamePhase::PlayerTurn);
 	}
 }
 

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "BlackJack/Runtime/Behaviour/BlackJackGameState.h"
 #include "GameFramework/GameModeBase.h"
 #include "BlackJack/Runtime/Core/Hand.h"
 #include "BlackJack/Runtime/Core/Deck.h"
@@ -61,6 +62,18 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = "BlackJack Events")
 	FOnPlayerHitAnimation OnPlayerHitAnimation;
+
+	UFUNCTION(BlueprintCallable, Category = "BlackJack")
+	int32 GetDealerTotalValue() const
+	{
+		return DealerHand ? DealerHand->GetTotalValueExcludingFaceDown() : 0;
+	}
+
+	UFUNCTION(BlueprintCallable, Category = "BlackJack")
+	int32 GetPlayerTotalValue() const
+	{
+		return PlayerHand ? PlayerHand->GetTotalValue() : 0;
+	}
 
 private:
 	void StartDealerTurn();
@@ -130,4 +143,10 @@ private:
 
 	UPROPERTY()
 	int32 InitialDeckSize = 0;
+
+	UPROPERTY()
+	int32 VisualDealerTotalValue = 0;
+
+	UPROPERTY()
+	int32 VisualPlayerTotalValue = 0;
 };

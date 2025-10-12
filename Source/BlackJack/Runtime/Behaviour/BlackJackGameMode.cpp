@@ -1,9 +1,9 @@
-#include "BlackJack/BlackJack.h"
-#include "BlackJack/Runtime/Behaviour/BlackjackGameMode.h"
+#include "BlackJack/Runtime/Behaviour/BlackJackGameMode.h"
 #include "BlackJack/Runtime/Behaviour/BlackJackGameState.h"
 #include "BlackJack/Runtime/Core/Hand.h"
 #include "BlackJack/Runtime/Core/Deck.h"
 #include "BlackJack/Runtime/Interface/BPCard.h"
+#include "BlackJack/BlackJack.h"
 #include "Kismet/GameplayStatics.h"
 
 void ABlackJackGameMode::PlayerHit()
@@ -54,6 +54,7 @@ void ABlackJackGameMode::StartDealerTurn()
 	// 最初に伏せられたカードを表向きにする
 	AActor* WillFaceUpCardActor = DealerHandActors[1];
 	AnimationInfos.Add({WillFaceUpCardActor, FVector::ZeroVector, true, true});
+	DealerHand->ResetFaceDown();
 
 	// ブラックジャックのルールでは、ディーラーは17以上になるまでカードを引き続ける
 	while (DealerHand->GetTotalValue() < 17)
@@ -92,25 +93,37 @@ void ABlackJackGameMode::DetermineWinner()
 	const int32 PlayerTotal = PlayerHand->GetTotalValue();
 	const int32 DealerTotal = DealerHand->GetTotalValue();
 
+	EBlackJackGameResult Result;
+
 	if (PlayerHand->IsBust())
 	{
+		Result = DealerWin;
 		UE_LOG(LogTemp, Log, TEXT("Dealer Wins, Player Busted"));
 	}
 	else if (DealerHand->IsBust())
 	{
+		Result = PlayerWin;
 		UE_LOG(LogTemp, Log, TEXT("Player Wins, Dealer Busted"));
 	}
 	else if (PlayerTotal > DealerTotal)
 	{
+		Result = PlayerWin;
 		UE_LOG(LogTemp, Log, TEXT("Player Wins, %d vs %d"), PlayerTotal, DealerTotal);
 	}
 	else if (PlayerTotal < DealerTotal)
 	{
+		Result = DealerWin;
 		UE_LOG(LogTemp, Log, TEXT("Dealer Wins, %d vs %d"), PlayerTotal, DealerTotal);
 	}
 	else
 	{
+		Result = Push;
 		UE_LOG(LogTemp, Log, TEXT("Push, %d vs %d"), PlayerTotal, DealerTotal);
+	}
+
+	if (auto* BlackJackGameState = Cast<ABlackJackGameState>(GetWorld()->GetGameState()))
+	{
+		BlackJackGameState->SetGameResult(Result);
 	}
 
 	UE_LOG(LogTemp, Warning, TEXT("== Game Over == "));
@@ -253,6 +266,7 @@ FDealAnimationInfo ABlackJackGameMode::DealCard(UHand* Hand, const bool bFaceUp)
 {
 	// データ処理
 	UCard* NewCard = Deck->DrawCard();
+	NewCard->BFaceUp = bFaceUp;
 	Hand->AddCard(NewCard);
 
 	// アニメーション処理

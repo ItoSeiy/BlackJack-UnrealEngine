@@ -14,13 +14,19 @@ public:
 
 	int32 GetTotalValue() const;
 
+	int32 GetTotalValueExcludingFaceDown() const;
+
 	bool IsBust() const;
 
 	const TArray<UCard*>& GetCards() const { return Cards; }
 
+	void ResetFaceDown();
+
 	void ClearHand() { Cards.Empty(); }
 
 private:
+	int32 GetTotalValueInternal(bool bExcludeFaceDown) const;
+
 	UPROPERTY()
 	TArray<UCard*> Cards;
 };
