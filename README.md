@@ -1,7 +1,7 @@
 # UnrealEngineスキル取得のためにBlackJackを作るプロジェクト
 
 ## 実行動画
-[YouTube](youtube.com/watch?v=kHBpOV9xmGI&feature=youtu.be)
+[YouTube](https://youtu.be/kHBpOV9xmGI?si=5FOTLjybxQ0jp3No)
 
 ## プロジェクト構造
 
