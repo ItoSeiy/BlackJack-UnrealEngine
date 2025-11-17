@@ -1,4 +1,5 @@
 #include "BlackJack/Runtime/Core/Hand.h"
+#include "BlackJack/BlackJack.h"
 
 void UHand::AddCard(UCard* NewCard)
 {
@@ -35,7 +36,7 @@ int32 UHand::GetTotalValueInternal(const bool bExcludeFaceDown) const
 			continue;
 		}
 
-		if (Card->Rank == 1)
+		if (Card->Rank == BlackJackConstants::Card_Rank_Ace)
 		{
 			AceCount++;
 		}
@@ -43,9 +44,10 @@ int32 UHand::GetTotalValueInternal(const bool bExcludeFaceDown) const
 		TotalValue += Card->GetValue();
 	}
 
-	while (TotalValue > 21 && AceCount > 0)
+	// 21を超えている場合、Aceを11から1として扱う（10を引く）
+	while (TotalValue > BlackJackConstants::BlackJack_Target && AceCount > 0)
 	{
-		TotalValue -= 10;
+		TotalValue -= (BlackJackConstants::Card_Value_Ace_High - BlackJackConstants::Card_Value_Ace_Low);
 		AceCount--;
 	}
 
@@ -54,7 +56,7 @@ int32 UHand::GetTotalValueInternal(const bool bExcludeFaceDown) const
 
 bool UHand::IsBust() const
 {
-	return GetTotalValue() > 21;
+	return GetTotalValue() > BlackJackConstants::BlackJack_Target;
 }
 
 void UHand::ResetFaceDown()

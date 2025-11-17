@@ -1,4 +1,5 @@
 #include "BlackJack/Runtime/Core/Card.h"
+#include "BlackJack/BlackJack.h"
 
 // NOTE: In
 // メンバ変数と引数の名前がかぶり、エラーが出るためInを付ける (UEの習慣)
@@ -21,14 +22,16 @@ void UCard::SetValue(const EBlackJackSuit InSuit, const int32 InRank)
 // コンパイラが変更を検知するとエラーを出すため、安全性が高まる。
 int32 UCard::GetValue() const
 {
-	if (Rank >= 11)
+	// Jack以上 (Jack, Queen, King) は全て10として扱う
+	if (Rank >= BlackJackConstants::Card_Rank_Jack)
 	{
-		return 10;
+		return BlackJackConstants::Card_Value_FaceCard;
 	}
 
-	if (Rank == 1)
+	// Aceは高い値 (11) として扱う。1への調整はHand側で行う
+	if (Rank == BlackJackConstants::Card_Rank_Ace)
 	{
-		return 11;
+		return BlackJackConstants::Card_Value_Ace_High;
 	}
 
 	return Rank;

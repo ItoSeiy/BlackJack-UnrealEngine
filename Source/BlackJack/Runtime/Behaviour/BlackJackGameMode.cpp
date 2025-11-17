@@ -8,11 +8,12 @@
 
 void ABlackJackGameMode::PlayerHit()
 {
-	if (!PlayerHand && !Deck)
-	{
-		UE_LOG(LogTemp, Fatal, TEXT("PlayerHandかDeckが初期化されていません"));
-		return;
-	}
+	// NOTE: check()
+	// Unreal Engineのデバッグマクロ。条件がfalseの場合、即座にクラッシュする。
+	// ensure()と異なり、回復不可能な致命的エラーに使用。
+	// Shipping buildでは最適化により無効化される場合がある。
+	check(PlayerHand != nullptr);
+	check(Deck != nullptr);
 
 	const FDealAnimationInfo AnimInfo = DealCard(PlayerHand, true);
 	const bool bIsBust = PlayerHand->IsBust();
@@ -41,11 +42,8 @@ void ABlackJackGameMode::PlayerStand()
 
 void ABlackJackGameMode::StartDealerTurn()
 {
-	if (!DealerHand || !Deck)
-	{
-		UE_LOG(LogTemp, Error, TEXT("DealerHandかDeckが初期化されていません"));
-		return;
-	}
+	check(DealerHand != nullptr);
+	check(Deck != nullptr);
 
 	UE_LOG(LogTemp, Log, TEXT("DealerTurn"));
 
@@ -57,7 +55,7 @@ void ABlackJackGameMode::StartDealerTurn()
 	DealerHand->ResetFaceDown();
 
 	// ブラックジャックのルールでは、ディーラーは17以上になるまでカードを引き続ける
-	while (DealerHand->GetTotalValue() < 17)
+	while (DealerHand->GetTotalValue() < BlackJackConstants::Dealer_Stand_Threshold)
 	{
 		const FDealAnimationInfo AnimInfo = DealCard(DealerHand, true);
 		AnimationInfos.Add(AnimInfo);
@@ -84,11 +82,8 @@ void ABlackJackGameMode::StartDealerTurn()
 
 void ABlackJackGameMode::DetermineWinner()
 {
-	if (!PlayerHand || !DealerHand)
-	{
-		UE_LOG(LogTemp, Error, TEXT("PlayerHandかDealerHandが初期化されていません"));
-		return;
-	}
+	check(PlayerHand != nullptr);
+	check(DealerHand != nullptr);
 
 	const int32 PlayerTotal = PlayerHand->GetTotalValue();
 	const int32 DealerTotal = DealerHand->GetTotalValue();
@@ -237,22 +232,9 @@ void ABlackJackGameMode::SpawnCardActors()
 // NOTE: AddCard()はPlayerHandやDealerHandの状態を変えるため、constを付けない。
 void ABlackJackGameMode::DealInitialCards()
 {
-	if (!Deck || !PlayerHand || !DealerHand)
-	{
-		// NOTE: UE_LOG
-		// 第一引数 CategoryName: カテゴライズができる。エンジンで用意されているものもあれば、自分で定義も可能
-		// 第二引数 Verbosity: ログの重要度。
-		//	Fatal: 致命的なエラー。こちらはassertと同様の扱いになります。プログラムにブレークがかかる。
-		//	Error: エラー。OutputLogウィンドウには赤色で表示される。
-		//	Warning: 警告。OutputLogウィンドウには黄色で表示される。
-		//	Display / Log / Verbose / VeryVorbose: ログ。後のものほど詳細なログとして扱う。
-		// 第三引数 Format: 出力する文字列
-		//	TEXT(...) C++の文字列をUEが使用するTCHAR形式に変換するためのマクロ
-		//  フォーマットの指定も可能 (例: TEXT("Score: %d"), Score)
-
-		UE_LOG(LogTemp, Error, TEXT("Deck, PlayerHand, DealerHandいずれかが初期化されていません"));
-		return;
-	}
+	check(Deck != nullptr);
+	check(PlayerHand != nullptr);
+	check(DealerHand != nullptr);
 
 	UE_LOG(LogTemp, Warning, TEXT("== Game Start Dealing Cards =="));
 
@@ -266,6 +248,17 @@ FDealAnimationInfo ABlackJackGameMode::DealCard(UHand* Hand, const bool bFaceUp)
 {
 	// データ処理
 	UCard* NewCard = Deck->DrawCard();
+
+	// NOTE: ensure()
+	// Unreal Engineのデバッグマクロ。条件がfalseの場合、エラーログを出力し、
+	// デバッガにブレークポイントを設定する。check()と異なり、Shipping buildでは無効化され、
+	// 条件がfalseでもプログラムは継続する。nullチェックなどに使用。
+	if (!ensure(NewCard != nullptr))
+	{
+		UE_LOG(LogTemp, Error, TEXT("DrawCard()がnullptrを返しました。デッキが空の可能性があります"));
+		return FDealAnimationInfo();
+	}
+
 	NewCard->BFaceUp = bFaceUp;
 	Hand->AddCard(NewCard);
 
@@ -337,11 +330,7 @@ void ABlackJackGameMode::ClearHands()
 
 void ABlackJackGameMode::CheckAndResetDeckIfNeeded()
 {
-	if (!Deck)
-	{
-		UE_LOG(LogTemp, Error, TEXT("デッキが初期化されていません"));
-		return;
-	}
+	check(Deck != nullptr);
 
 	const int32 RemainingCards = Deck->GetCards().Num();
 	const float RemainingPercentage = static_cast<float>(RemainingCards) / static_cast<float>(InitialDeckSize);
@@ -358,11 +347,7 @@ void ABlackJackGameMode::CheckAndResetDeckIfNeeded()
 
 void ABlackJackGameMode::ResetDeck()
 {
-	if (!Deck)
-	{
-		UE_LOG(LogTemp, Error, TEXT("デッキが初期化されていません"));
-		return;
-	}
+	check(Deck != nullptr);
 
 	// 使用済みカードアクターをデッキに戻す
 	for (AActor* CardActor : PlayerHandActors)
