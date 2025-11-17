@@ -22,4 +22,17 @@ namespace BlackJackConstants
 
 	// Deck Settings
 	constexpr float Deck_Reset_Threshold = 0.5f;
+
+	// Card Values
+	constexpr int32 Card_Rank_Ace = 1;
+	constexpr int32 Card_Rank_Jack = 11;
+	constexpr int32 Card_Rank_Queen = 12;
+	constexpr int32 Card_Rank_King = 13;
+	constexpr int32 Card_Value_Ace_High = 11;
+	constexpr int32 Card_Value_Ace_Low = 1;
+	constexpr int32 Card_Value_FaceCard = 10;
+
+	// Game Rules
+	constexpr int32 BlackJack_Target = 21;
+	constexpr int32 Dealer_Stand_Threshold = 17;
 }
